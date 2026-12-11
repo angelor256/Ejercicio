@@ -53,7 +53,7 @@ function vHome() {
   return `<div class="stack">
   <div class="row between"><div><div class="eyebrow">${gr}</div><h1 class="h-big">${esc(p.name)} <span style="font-size:1.6rem">👋</span></h1></div>
     <div class="row" style="gap:8px"><span class="pill" title="Racha">🔥 ${st.n}</span><span class="pill" title="Nivel">⭐ ${li.n}</span></div></div>
-  <div class="hero">${mascot(stageOf(li.n), moodNow(), 138)}
+  <div class="hero">${mascot(stageOf(li.n), moodNow(), 168)}
     <div class="bubble" style="margin-top:10px;max-width:92%" >${says()}</div></div>
   <div class="lvl"><div class="row between sm"><b>Nivel ${li.n} · ${lvlTitle(li.n)}</b><span class="mut">${li.cur}/${li.need} XP</span></div><div class="bar"><b style="width:${li.pct}%"></b></div></div>
   ${mission}
