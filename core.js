@@ -305,7 +305,8 @@ function mascot(stage = 1, mood = 'happy', size = 170, pose) {
   if (s === 1) torso += `<path d="M90 130q10 5 20 0M92 138q8 4 16 0" stroke="#000" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   if (s >= 3) torso += `<path d="M${cx - sw * .62} 106Q${cx - sw * .3} 122 ${cx - 2} 108M${cx + sw * .62} 106Q${cx + sw * .3} 122 ${cx + 2} 108" stroke="#000" stroke-opacity=".28" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   if (s >= 4) torso += `<path d="M${cx} 122V${yW - 2}M${cx - ww * .6} 133H${cx + ww * .6}M${cx - ww * .6} 142H${cx + ww * .6}" stroke="#000" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/>`;
-  if (s >= 2) torso += `<g transform="translate(100 112) scale(${.62 + i * .13}) translate(-100 -112)"><path d="M106 94l-16 22h10l-5 20 20-26h-11z" fill="var(--a2)" stroke="#0e0620" stroke-opacity=".5" stroke-width="2.5" stroke-linejoin="round"/></g>`;
+  const ant = `<g transform="translate(100 112) scale(${.78 + i * .12}) translate(-100 -112)"><g stroke="#0b0612" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M98 105L89 99L85 105M98 108L87 108L83 115M99 111L90 118L88 125M102 105L111 99L115 105M102 108L113 108L117 115M101 111L110 118L112 125M99 95L94 88L90 90M101 95L106 88L110 90"/></g><g fill="#0b0612"><circle cx="100" cy="98" r="4.6"/><ellipse cx="100" cy="107" rx="3.6" ry="4.6"/><ellipse cx="100" cy="122" rx="6.6" ry="9.2"/></g><ellipse cx="97.500" cy="118" rx="1.800" ry="4.200" fill="#fff" opacity=".18"/></g>`;
+  torso += ant;
   torso += `<rect x="${cx - ww - 1}" y="${yW}" width="${ww * 2 + 2}" height="8" rx="3" fill="#140828"/>` + (s >= 3 ? `<rect x="${cx - 5}" y="${yW + 1}" width="10" height="6" rx="2" fill="${s >= 5 ? '#ffd34d' : 'var(--a2)'}"/>` : '');
   /* piernas */
   const leg = d => { const x0 = cx + d * ww * .5, xk = cx + d * (ww * .6 + 3), xf = cx + d * (ww * .7 + 3);
