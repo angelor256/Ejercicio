@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1b0e45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chispa">
+<title>Chispa · tu rutina, a tu manera</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="fuego">
+<div class="aurora"><i></i><i></i><i></i></div><div class="grain"></div>
+<div id="app" class="hide"><main id="view"></main></div>
+<nav class="tabs" aria-label="Navegación">
+  <button data-a="tab" data-t="home" class="on"><span>🔥</span>Hoy</button>
+  <button data-a="tab" data-t="plan"><span>🗓️</span>Rutina</button>
+  <button data-a="tab" data-t="retos"><span>🎮</span>Retos</button>
+  <button data-a="tab" data-t="progreso"><span>📈</span>Progreso</button>
+  <button data-a="tab" data-t="yo"><span>🙂</span>Yo</button>
+</nav>
+<div id="ob" class="full hide"></div>
+<div id="editor" class="full hide" style="z-index:55"></div>
+<div id="player" class="full hide" style="z-index:60"></div>
+<div id="sheetRoot"></div><div id="modalRoot"></div><div id="toasts"></div>
+<canvas id="confetti"></canvas>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
