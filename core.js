@@ -273,22 +273,34 @@ function modal(html) { const d = document.createElement('div'); d.className = 'm
 
 /* ============ Chispa, el héroe enmascarado que se va poniendo fuerte ============ */
 let mid = 0;
-function mascot(stage = 1, mood = 'happy', size = 170) {
+const POSES = { happy: ['wave', 'hip', 'flex1', 'cheer', 'guard', 'cross', 'jump'], excited: ['flex', 'cheer', 'jump', 'guard'], sleepy: ['droop'] };
+const randPose = mood => sample(POSES[mood] || POSES.happy);
+function mascot(stage = 1, mood = 'happy', size = 170, pose) {
   const id = 'm' + (mid++), sl = mood === 'sleepy', ex = mood === 'excited', s = clamp(stage, 1, 5), i = s - 1;
   const sw = [19, 23, 28, 34, 40][i], ww = [12, 14, 16, 17, 18][i], aT = [6, 8, 11, 14, 18][i], lT = [8, 10, 12, 14, 17][i], cx = 100, yW = 150;
   const limb = (d, w, col = 'var(--a1)') => `<path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const gr = aT * .42 + 4, glove = (x, y) => `<circle cx="${x}" cy="${y}" r="${gr}" fill="var(--a3)" stroke="#0e0620" stroke-opacity=".4" stroke-width="1.5"/>`;
+  const gr = aT * .42 + 4, glove = (x, y) => `<circle cx="${x}" cy="${y}" r="${gr}" fill="var(--hero)" stroke="#0e0620" stroke-opacity=".4" stroke-width="1.5"/>`;
   const star = (x, y, r, col = '#fff') => `<path class="tw" d="M${x} ${y - r}L${x + r * .3} ${y - r * .3}L${x + r} ${y}L${x + r * .3} ${y + r * .3}L${x} ${y + r}L${x - r * .3} ${y + r * .3}L${x - r} ${y}L${x - r * .3} ${y - r * .3}Z" fill="${col}"/>`;
   const L = cx - sw + 3, R = cx + sw - 3, bul = aT * .5 + i * 1.5;
-  /* brazos según el ánimo */
+  /* brazos según la pose */
+  pose = pose || randPose(mood); if (sl) pose = 'droop';
+  const o = 20 + aT, bump = (x, y) => `<circle class="pump" cx="${x}" cy="${y}" r="${bul}" fill="var(--a1)"/>`;
+  const flexArm = (d, x) => limb(`M${x} 97L${x + d * o} 97L${x + d * (o - 4)} 64`, aT) + bump(x + d * o * .5, 93 - i) + glove(x + d * (o - 4), 61);
+  const hipArm = (d, x) => limb(`M${x} 97L${x + d * 15} 124L${cx + d * (ww + 1)} 149`, aT) + `<circle cx="${x + d * 8}" cy="109" r="${bul * .9}" fill="var(--a1)"/>` + glove(cx + d * (ww + 1), 150);
+  const upArm = (d, x) => limb(`M${x} 97L${x + d * 14} 72L${x + d * 20} 44`, aT) + bump(x + d * 7, 85) + glove(x + d * 20, 40);
+  const guardArm = (d, x) => limb(`M${x} 97L${x + d * 4} 120L${cx + d * 17} 96`, aT) + bump(x + d * 2, 108) + glove(cx + d * 17, 92);
   let arms;
-  if (sl) arms = limb(`M${L} 97L${L - 6} 128L${L - 4} 158`, aT) + glove(L - 4, 160) + limb(`M${R} 97L${R + 6} 128L${R + 4} 158`, aT) + glove(R + 4, 160);
-  else if (ex) { const o = 20 + aT; arms = [[-1, L], [1, R]].map(([d, x]) => limb(`M${x} 97L${x + d * o} 97L${x + d * (o - 4)} 64`, aT) + `<circle class="pump" cx="${x + d * o * .5}" cy="${93 - i}" r="${bul}" fill="var(--a1)"/>` + glove(x + d * (o - 4), 61)).join(''); }
-  else arms = limb(`M${L} 97L${L - 15} 124L${cx - ww - 1} 149`, aT) + `<circle cx="${L - 8}" cy="109" r="${bul * .9}" fill="var(--a1)"/>` + glove(cx - ww - 1, 150)
-    + `<g class="wave" style="transform-origin:${R}px 97px">${limb(`M${R} 97L${R + 17} 100L${R + 21} 70`, aT)}<circle cx="${R + 9}" cy="97" r="${bul * .9}" fill="var(--a1)"/>${glove(R + 21, 66)}</g>`;
+  if (pose === 'droop') arms = limb(`M${L} 97L${L - 6} 128L${L - 4} 158`, aT) + glove(L - 4, 160) + limb(`M${R} 97L${R + 6} 128L${R + 4} 158`, aT) + glove(R + 4, 160);
+  else if (pose === 'flex') arms = flexArm(-1, L) + flexArm(1, R);
+  else if (pose === 'flex1') arms = flexArm(-1, L) + hipArm(1, R);
+  else if (pose === 'hip') arms = hipArm(-1, L) + hipArm(1, R);
+  else if (pose === 'cheer' || pose === 'jump') arms = upArm(-1, L) + upArm(1, R);
+  else if (pose === 'guard') arms = guardArm(-1, L) + guardArm(1, R);
+  else if (pose === 'cross') arms = limb(`M${R} 97L${R + 2} 122L${cx - 11} 124`, aT) + glove(cx - 11, 124) + limb(`M${L} 97L${L - 2} 120L${cx + 11} 116`, aT) + glove(cx + 11, 116);
+  else arms = hipArm(-1, L) + `<g class="wave" style="transform-origin:${R}px 97px">${limb(`M${R} 97L${R + 17} 100L${R + 21} 70`, aT)}<circle cx="${R + 9}" cy="97" r="${bul * .9}" fill="var(--a1)"/>${glove(R + 21, 66)}</g>`;
   /* torso */
   let torso = `<path d="M${cx - sw} 97Q${cx - sw} 86 ${cx - sw + 9} 86H${cx + sw - 9}Q${cx + sw} 86 ${cx + sw} 97L${cx + ww} ${yW}H${cx - ww}Z" fill="var(--a1)"/>`
-    + `<path d="M${cx - sw} 97L${cx - ww} ${yW}h5L${cx - sw + 7} 92z" fill="var(--a3)"/><path d="M${cx + sw} 97L${cx + ww} ${yW}h-5L${cx + sw - 7} 92z" fill="var(--a3)"/>`
+    + `<path d="M${cx - sw} 97L${cx - ww} ${yW}h5L${cx - sw + 7} 92z" fill="var(--hero)"/><path d="M${cx + sw} 97L${cx + ww} ${yW}h-5L${cx + sw - 7} 92z" fill="var(--hero)"/>`
     + `<path d="M${cx + 3} 88H${cx + sw - 9}Q${cx + sw} 88 ${cx + sw} 97L${cx + ww} ${yW}H${cx + 3}Z" fill="#000" opacity=".15"/>`;
   if (s === 1) torso += `<path d="M90 130q10 5 20 0M92 138q8 4 16 0" stroke="#000" stroke-opacity=".22" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   if (s >= 3) torso += `<path d="M${cx - sw * .62} 106Q${cx - sw * .3} 122 ${cx - 2} 108M${cx + sw * .62} 106Q${cx + sw * .3} 122 ${cx + 2} 108" stroke="#000" stroke-opacity=".28" stroke-width="2" fill="none" stroke-linecap="round"/>`;
@@ -304,17 +316,17 @@ function mascot(stage = 1, mood = 'happy', size = 170) {
   const lens = ex ? ['M74 47Q91 39 99 56Q90 67 76 59Z', 'M126 47Q109 39 101 56Q110 67 124 59Z'] : sl ? ['M78 55Q90 51 98 57L98 59Q90 63 79 59Z', 'M122 55Q110 51 102 57L102 59Q110 63 121 59Z'] : ['M77 50Q90 43 98 55Q91 64 79 58Z', 'M123 50Q110 43 102 55Q109 64 121 58Z'];
   const eyeFill = s >= 5 ? 'var(--a2)' : '#fff';
   const head = `<g class="head" ${sl ? 'transform="rotate(-8 100 84)"' : ''}><rect x="92" y="76" width="16" height="14" rx="5" fill="var(--a1)"/><ellipse cx="100" cy="56" rx="23" ry="26" fill="var(--a1)"/>
-    <path d="M78 41Q100 30 122 41L121.5 34.5Q100 24 78.500 34.500Z" fill="var(--a3)"/><path d="M96 26l8 0-3 9h-2z" fill="var(--a2)" opacity="0"/>
+    <path d="M78 41Q100 30 122 41L121.5 34.5Q100 24 78.500 34.500Z" fill="var(--hero)"/><path d="M96 26l8 0-3 9h-2z" fill="var(--a2)" opacity="0"/>
     ${lens.map(d => `<path d="${d}" fill="${eyeFill}" stroke="#0e0620" stroke-width="3" stroke-linejoin="round"/>`).join('')}
     ${sl ? '' : `<path d="M82 50l7-3M118 50l-7-3" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>`}
     ${ex ? '<path d="M88 72Q100 84 112 72" stroke="#0e0620" stroke-opacity=".55" stroke-width="3" fill="none" stroke-linecap="round"/>' : sl ? '<path d="M93 74h14" stroke="#0e0620" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>' : '<path d="M90 72Q100 79 111 71" stroke="#0e0620" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/>'}</g>`;
   let back = `<ellipse cx="100" cy="243" rx="${34 + sw * .6}" ry="6" fill="#000" opacity=".35"/>`, front = '';
-  if (s >= 4) back = `<ellipse cx="100" cy="140" rx="${sw + 62}" ry="122" fill="url(#${id}g)"/><g class="spin" style="transform-origin:100px 135px"><circle cx="100" cy="135" r="${sw + 66}" fill="none" stroke="var(--a3)" stroke-width="2.5" stroke-dasharray="2 13" stroke-linecap="round"/></g>` + back;
-  if (s >= 2) front += star(22, 70, 8) + star(182, 118, 6, 'var(--a3)');
+  if (s >= 4) back = `<ellipse cx="100" cy="140" rx="${sw + 62}" ry="122" fill="url(#${id}g)"/><g class="spin" style="transform-origin:100px 135px"><circle cx="100" cy="135" r="${sw + 66}" fill="none" stroke="var(--hero)" stroke-width="2.5" stroke-dasharray="2 13" stroke-linecap="round"/></g>` + back;
+  if (s >= 2) front += star(22, 70, 8) + star(182, 118, 6, 'var(--a2)');
   if (s >= 5) front += star(176, 50, 9, 'var(--a2)') + star(30, 150, 7, 'var(--a2)');
   const sweat = s === 1 && !sl ? '<path d="M128 38q5 8 0 12q-5-4 0-12z" fill="#8fe3ff"/>' : '';
   const zz = sl ? '<text x="132" y="34" font-size="22" fill="#fff" opacity=".85" font-family="serif" font-style="italic">z</text><text x="148" y="16" font-size="15" fill="#fff" opacity=".6" font-family="serif" font-style="italic">z</text>' : '';
   return `<svg class="mascot" viewBox="-10 0 220 254" width="${size}" height="${size * 254 / 220}" aria-hidden="true">
-  <defs><radialGradient id="${id}g"><stop offset="0" stop-color="var(--a3)" stop-opacity=".4"/><stop offset="1" stop-color="var(--a3)" stop-opacity="0"/></radialGradient></defs>
-  ${back}${leg(-1)}${leg(1)}<g class="breathe">${torso}${arms}</g>${head}${sweat}${zz}${front}</svg>`;
+  <defs><radialGradient id="${id}g"><stop offset="0" stop-color="var(--hero)" stop-opacity=".55"/><stop offset="1" stop-color="var(--hero)" stop-opacity="0"/></radialGradient></defs>
+  ${back}<g class="${pose === 'jump' ? 'hop' : ''}">${leg(-1)}${leg(1)}<g class="breathe">${torso}${arms}</g>${head}${sweat}${zz}</g>${front}</svg>`;
 }

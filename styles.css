@@ -1,7 +1,7 @@
 /* ============ CHISPA · diseño ============ */
 :root{
   --bg1:#0a0620;--bg2:#1b0e45;--bg3:#34136f;
-  --a1:#ff6a4d;--a2:#ffb547;--a3:#37e8c0;
+  --a1:#ff6a4d;--a2:#ffb547;--a3:#37e8c0;--hero:#2447cc;
   --ink:#f7f2ff;--mut:#b9aedb;--dim:#8478ad;
   --glass:rgba(255,255,255,.075);--glass2:rgba(255,255,255,.12);--line:rgba(255,255,255,.14);
   --r:26px;--fh:'Fraunces',Georgia,'Times New Roman',serif;
@@ -262,3 +262,7 @@ a{color:var(--a2)}
 @keyframes bob{50%{transform:translateY(-1.5px) rotate(1.2deg)}}
 @keyframes breathe{50%{transform:scale(1.025,1.015)}}
 @keyframes wave{50%{transform:rotate(-12deg)}}
+
+.mascot .hop{animation:hop 1.1s cubic-bezier(.3,.7,.4,1) infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-18px)}}
+.heroBox{cursor:pointer;display:flex;justify-content:center;animation:fade .4s}

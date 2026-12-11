@@ -53,7 +53,7 @@ function vHome() {
   return `<div class="stack">
   <div class="row between"><div><div class="eyebrow">${gr}</div><h1 class="h-big">${esc(p.name)} <span style="font-size:1.6rem">👋</span></h1></div>
     <div class="row" style="gap:8px"><span class="pill" title="Racha">🔥 ${st.n}</span><span class="pill" title="Nivel">⭐ ${li.n}</span></div></div>
-  <div class="hero">${mascot(stageOf(li.n), moodNow(), 168)}
+  <div class="hero"><div class="heroBox" id="heroBox" data-a="heroPose">${mascot(stageOf(li.n), moodNow(), 168)}</div>
     <div class="bubble" style="margin-top:10px;max-width:92%" >${says()}</div></div>
   <div class="lvl"><div class="row between sm"><b>Nivel ${li.n} · ${lvlTitle(li.n)}</b><span class="mut">${li.cur}/${li.need} XP</span></div><div class="bar"><b style="width:${li.pct}%"></b></div></div>
   ${mission}
@@ -67,6 +67,9 @@ function vHome() {
   </div>`;
 }
 ACT.tab = d => go(d.t);
+function heroSwap() { const h = $('#heroBox'); if (!h || !S) return; const li = levelInfo(S.xp); h.innerHTML = mascot(stageOf(li.n), moodNow(), 168, randPose(moodNow())); }
+ACT.heroPose = () => { heroSwap(); sfx('tick'); };
+setInterval(() => { if (UI.tab === 'home' && !UI.ob && !P && !M && !document.hidden && !$('#sheetRoot').firstChild) heroSwap(); }, 6000);
 ACT.quest = d => {
   const t = dstr(), i = +d.i, all = QUESTS.m.concat(QUESTS.h, QUESTS.f), q = all[i];
   (S.qdone[t] ||= []); if (S.qdone[t].includes(i)) return;
