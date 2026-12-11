@@ -3,7 +3,7 @@
 App web instalable (PWA), en español, para quien odia o no sabe por dónde empezar con el ejercicio.
 
 - **Rutina personalizada** según objetivo, tipo de cuerpo, nivel, equipo, días y minutos. Totalmente editable (cambiar/añadir/quitar ejercicios, series, reps, día de la semana).
-- **Juego**: Chispa (mascota que evoluciona), XP, niveles, racha que perdona un día de descanso, 19 insignias, retos diarios y semanales, ruleta de mini-retos.
+- **Juego**: Chispa (mascota que evoluciona), XP, niveles, racha que perdona un día de descanso, 19 insignias, retos diarios y semanales.
 - **Anti-desmotivación**: modo "solo 5 minutos", versión suave si vienes sin energía, progresión automática.
 - **Recordatorios**: entreno, agua, pausas activas, sueño y pesaje. Avisos en la app + exportación a calendario (.ics) para alarmas fiables con la app cerrada.
 - **Progreso**: peso con gráfica y fecha estimada a ritmo sano, mapa de constancia de 12 semanas.

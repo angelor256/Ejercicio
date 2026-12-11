@@ -41,8 +41,7 @@ function vHome() {
       <div class="row" style="gap:10px"><button class="btn ghost sm grow" data-a="startMin" data-id="${day.id}">🤏 Solo 5 minutos</button><button class="btn ghost sm grow" data-a="pickDay">Elegir otro día</button></div></div></div>`;
   } else if (done) {
     mission = `<div class="card glow mission"><div class="deco">🏆</div><div class="eyebrow">Hoy</div><div class="h-mid" style="margin:4px 0 6px">¡Misión cumplida! <span class="spark">✨</span></div>
-      <p class="mut sm" style="margin-bottom:14px">Ya sumaste tu día. Si te quedan ganas, un mini-reto extra siempre suma XP.</p>
-      <button class="btn ghost sm" data-a="tab" data-t="retos">🎡 Mini-reto sorpresa</button></div>`;
+      <p class="mut sm" style="margin-bottom:14px">Ya sumaste tu día. Descansa, que el músculo crece mientras descansas 💜</p></div>`;
   } else {
     const nx = nextDay();
     mission = `<div class="card mission"><div class="deco">😴</div><div class="eyebrow">Hoy</div><div class="h-mid" style="margin:4px 0 6px">Día de descanso activo</div>
@@ -144,46 +143,17 @@ ACT.addG = d => { UI.addG = d.g; ACT.addExSheet(); };
 ACT.addEx = d => { const x = curDay(), e = EX[d.id]; const at = x.items.findIndex(i => i.k === 'f' || i.k === 'c'); const it = { ex: e.id, sets: e.val >= 240 ? 1 : (S.p.level === 1 ? 2 : 3), v: defVal(e, S.p), k: 'm' }; x.items.splice(at < 0 ? x.items.length : at, 0, it); S.edited = true; save(); closeSheet(); renderEditor(); toast(`${e.emo} ${e.n} añadido`); checkBadges(); };
 
 /* ============ RETOS ============ */
-function wheelItems() {
-  if (!S.spin.d || S.spin.d !== dstr()) { S.spin = { d: dstr(), idx: shuffle(SPIN.map((_, i) => i)).slice(0, 8), n: 0 }; save(); }
-  return S.spin.idx.map(i => SPIN[i]);
-}
-function wheelSVG(items) {
-  const cx = 150, cy = 150, R = 144, P = Math.PI / 180;
-  const w = items.map((it, i) => {
-    const a0 = (i * 45 - 22.5 - 90) * P, a1 = ((i + 1) * 45 - 22.5 - 90) * P, am = (i * 45 - 90) * P;
-    const pt = (a, r) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
-    return `<path d="M${cx} ${cy}L${pt(a0, R)}A${R} ${R} 0 0 1 ${pt(a1, R)}Z" fill="${i % 2 ? 'rgba(255,255,255,.14)' : 'var(--a1)'}" stroke="rgba(255,255,255,.35)" stroke-width="1.5" ${i % 2 ? '' : 'opacity=".85"'}/><text x="${(cx + 100 * Math.cos(am)).toFixed(1)}" y="${(cy + 100 * Math.sin(am)).toFixed(1)}" font-size="30" text-anchor="middle" dominant-baseline="central">${it.e}</text>`;
-  }).join('');
-  return `<svg viewBox="0 0 300 300"><circle cx="150" cy="150" r="148" fill="none" stroke="var(--a2)" stroke-width="4"/><g class="wg" id="wg" style="transform:rotate(${UI.rot || 0}deg)">${w}</g><circle cx="150" cy="150" r="26" fill="#1a0b2e" stroke="var(--a2)" stroke-width="4"/><text x="150" y="150" font-size="22" text-anchor="middle" dominant-baseline="central">🔥</text></svg>`;
-}
 function vRetos() {
-  const wc = weeklyChallenges(), items = wheelItems(), got = Object.keys(S.badges).length;
+  const wc = weeklyChallenges(), got = Object.keys(S.badges).length;
   return `<div class="stack">
   <div><div class="eyebrow">Modo juego</div><h1 class="h-big">Retos y <em class="fx">recompensas</em></h1></div>
   <div class="sec"><h2>Esta semana</h2><span class="xs mut">Reclama tu XP</span></div>
   ${wc.map(c => `<div class="card"><div class="row"><div class="quest" style="padding:0;border:0;background:none;gap:12px;cursor:default"><span class="e">${c.e}</span><span class="t"><b>${c.t}</b><div class="bar teal" style="margin-top:8px"><b style="width:${Math.min(100, c.cur / c.max * 100)}%"></b></div><div class="xs mut" style="margin-top:4px">${Math.min(c.cur, c.max)} / ${c.max}</div></span></div>
     ${c.got ? '<span class="pill">✅ Reclamado</span>' : c.ready ? `<button class="btn sm" data-a="claim" data-id="${c.id}">+${c.xp} XP</button>` : `<span class="pill">🎁 ${c.xp} XP</span>`}</div></div>`).join('')}
-  <div class="sec"><h2>🎡 Ruleta sorpresa</h2><span class="xs mut">Mini-retos de 1–2 min</span></div>
-  <div class="card center"><div class="wheelbox"><div class="ptr">🔻</div>${wheelSVG(items)}</div>
-    <p class="mut sm" style="margin:8px 0 14px">Cuando no sepas qué hacer, que decida el destino.</p><button class="btn block" id="spinBtn" data-a="spin">🎲 ¡Girar!</button></div>
   <div class="sec"><h2>Insignias</h2><span class="xs mut">${got}/${BADGES.length}</span></div>
   <div class="grid3">${BADGES.map(b => `<div class="badge ${S.badges[b.id] ? 'got' : ''}" title="${esc(b.d)}"><div class="e">${b.e}</div><b>${b.t}</b><span class="mut">${b.d}</span></div>`).join('')}</div></div>`;
 }
 ACT.claim = d => { const c = weeklyChallenges().find(x => x.id === d.id); if (!c || !c.ready || c.got) return; S.claim[weekInfo().mon + c.id] = 1; save(); addXP(c.xp); confetti(90); sfx('win'); toast(`🎁 +${c.xp} XP reclamados`); render(); };
-let spinning = false;
-ACT.spin = () => {
-  if (spinning) return; spinning = true;
-  const items = wheelItems(), i = Math.floor(Math.random() * 8), g = $('#wg');
-  const base = Math.ceil((UI.rot || 0) / 360) * 360; UI.rot = base + 360 * 5 + (360 - i * 45);
-  $('#spinBtn').disabled = true; $('#spinBtn').classList.add('hide'); sfx('rest');
-  requestAnimationFrame(() => { g.style.transform = `rotate(${UI.rot}deg)`; });
-  setTimeout(() => {
-    spinning = false; const it = items[i]; sfx('win'); confetti(50);
-    sheet(`<div class="center"><div class="exhero" style="margin-bottom:14px">${it.e}</div><div class="eyebrow">Te tocó</div><h2 class="h-big" style="margin:4px 0 8px">${it.t}</h2><p class="mut" style="margin-bottom:6px">${it.d}</p><p class="sm" style="margin-bottom:18px">⏱️ ${it.s >= 60 ? Math.round(it.s / 60 * 10) / 10 + ' min' : it.s + ' s'} · +30 XP</p><div class="stack" style="gap:10px"><button class="btn block" data-a="doMini" data-i="${SPIN.indexOf(it)}">▶ ¡Lo hago!</button><button class="btn ghost block" data-a="closeSheet">Otro giro</button></div></div>`);
-    render();
-  }, 4400);
-};
 
 /* ============ PROGRESO ============ */
 function weightChart() {
@@ -503,26 +473,6 @@ ACT.startDay = d => {
 ACT.startMode = d => startWorkout(d.id, d.m);
 ACT.startMin = d => startWorkout(d.id, 'min');
 
-/* --- mini-retos (ruleta) --- */
-let M = null;
-ACT.doMini = d => {
-  closeSheet(); const it = SPIN[+d.i]; M = { it, ph: 'ready' }; $('#player').classList.remove('hide'); lockOn(); renderMini();
-};
-function renderMini() {
-  const el = $('#player'), it = M.it, top = `<div class="topbar"><div class="grow"></div><button class="icon-btn" data-a="mQuit">✕</button></div>`;
-  if (M.ph === 'ready') el.innerHTML = `<div class="in mid center">${top}<div class="exhero">${it.e}</div><div><h1 class="h-big">${it.t}</h1><p class="mut" style="margin-top:8px">${it.d}</p></div><div class="bigtarget">${fmtT(it.s)}</div><button class="btn block pulse" data-a="mGo">▶ ¡Vamos!</button></div>`;
-  else if (M.ph === 'work') el.innerHTML = `<div class="in mid center">${top}<div class="exhero" style="width:96px;height:96px;font-size:3rem">${it.e}</div><h1 class="h-mid">${it.t}</h1>${ringHTML(0, fmtT(it.s), '')}<button class="btn ghost block" data-a="mDone">Terminar ya ✓</button></div>`;
-}
-ACT.mGo = () => { M.ph = 'work'; renderMini(); sfx('go'); cdStart(M.it.s, mFinish); };
-ACT.mDone = () => { cdStop(); mFinish(); };
-ACT.mQuit = () => { cdStop(); lockOff(); M = null; $('#player').classList.add('hide'); };
-function mFinish() {
-  lockOff(); const it = M.it, n = S.spin.n || 0, xp = n < 3 ? 30 : 10; S.spin.n = n + 1;
-  S.log.push({ d: dstr(), h: new Date().getHours(), day: 'spin', name: it.t, kind: 'surprise', mins: Math.max(1, Math.ceil(it.s / 60)), xp }); save(); addXP(xp); checkBadges(); confetti(100); sfx('win');
-  $('#player').innerHTML = `<div class="in mid center"><div class="hero">${mascot(stageOf(lvlOf(S.xp)), 'excited', 150)}</div><h1 class="h-big">¡Reto <em class="fx">superado</em>!</h1><p class="mut">${it.e} ${it.t} · +${xp} XP${n >= 3 ? ' (el bono diario ya se agotó, ¡pero sigue siendo movimiento!)' : ''}</p><button class="btn block" data-a="mClose">Genial</button></div>`;
-}
-ACT.mClose = () => { M = null; $('#player').classList.add('hide'); render(); };
-
 /* ============ modal de subida de nivel ============ */
 function levelUpModal(n) {
   const evo = stageOf(n) > stageOf(n - 1), m = modal(`${mascot(stageOf(n), 'excited', 150)}<div class="eyebrow" style="margin-top:8px">¡Subiste de nivel!</div><h1 class="h-big" style="margin:4px 0">Nivel ${n}<br><em class="fx">${lvlTitle(n)}</em></h1><p class="mut sm" style="margin-bottom:18px">${evo ? '✨ ¡Chispa evolucionó! Mira su nuevo look.' : 'Cada nivel te acerca a tu mejor versión.'}</p><button class="btn block" data-a="closeModal">¡Genial! 🔥</button>`);
@@ -574,7 +524,7 @@ const J_ALL = ['Mi dieta: 90% memes, 10% proteína 🍗', 'Dicen que no hay pier
 const J_S1 = ['Estoy flaquito, pero mi ego pesa 80 kilos 😤', 'Mis brazos son dos fideos con aspiraciones 🍜', 'Un día me verás levantando el sofá. Un día…'];
 const J_S4 = ['¿Sentiste eso? Fue mi bíceps saludándote 💪', 'Ya no entro por las puertas de lado 😎', 'Mis abdominales tienen más gente que mi agenda 🍫'];
 const J_TAP = ['¡Ay! Eso fue mi costilla 😂', '¡No me hagas cosquillas! 🤣', 'Cuidado, soy frágil… todavía 🥲', '¿Otra vez? Cobro por toque 💸', '¡Mira, un mortal hacia atrás! Ta-dá 🤸', 'Eso fue un toque o un saludo? Igual te quiero 🫶'];
-const TAB_Q = { home: '¡Casa dulce casa! 🏠', plan: 'Aquí editas la rutina. Quita lo que odies 😈', retos: '¡A girar la ruleta! 🎡', progreso: 'La báscula miente… ¡un poquito! ⚖️', yo: 'Aquí ajustas todo. Menos mi sentido del humor 😎' };
+const TAB_Q = { home: '¡Casa dulce casa! 🏠', plan: 'Aquí editas la rutina. Quita lo que odies 😈', retos: '¡Mira cuántos retos! Yo voy por el de agua 💧', progreso: 'La báscula miente… ¡un poquito! ⚖️', yo: 'Aquí ajustas todo. Menos mi sentido del humor 😎' };
 function bJoke() {
   const st = stageOf(levelInfo(S.xp).n), p = [...J_ALL]; if (st === 1) p.push(...J_S1, ...J_S1); if (st >= 4) p.push(...J_S4, ...J_S4);
   if (!doneToday() && todayDay()) p.push('Psst… tu misión de hoy sigue esperando 👀', 'Entrena hoy y mañana te cuento un chiste peor 🤡', '¿Y el entreno de hoy? No me hagas bailar otra vez 🕺');
@@ -656,5 +606,5 @@ function boot() {
   UI.ob = false; $('#ob').classList.add('hide'); $('#app').classList.remove('hide'); render(); initReminders(); buddyInit(); if (typeof cloudStart === 'function') cloudStart();
 }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !UI.ob) { checkReminders(true); if (!P && !M) render(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !UI.ob) { checkReminders(true); if (!P) render(); } });
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

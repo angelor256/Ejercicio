@@ -29,7 +29,7 @@ let S = null;
 function load() { try { S = JSON.parse(ls.getItem(KEY)); } catch (e) { S = null; } if (S) migrate(); }
 function save() { if (S) S._u = Date.now(); try { ls.setItem(KEY, JSON.stringify(S)); } catch (e) { } if (typeof cloudQueue === 'function') cloudQueue(); }
 function migrate() {
-  S.badges ||= {}; S.log ||= []; S.weights ||= []; S.qset ||= {}; S.qdone ||= {}; S.water ||= {}; S.claim ||= {}; S.fired ||= {}; S.spin ||= {}; S.runs ||= [];
+  S.badges ||= {}; S.log ||= []; S.weights ||= []; S.qset ||= {}; S.qdone ||= {}; S.water ||= {}; S.claim ||= {}; S.fired ||= {}; S.runs ||= [];
   if (S.pv !== 2) { if (!S.edited && S.p && S.p.place !== 'home' && S.plan) S.plan = genPlan(S.p); S.pv = 2; }
   S.rem ||= defaultRem('noche'); S.theme ||= 'fuego'; if (S.sound === undefined) S.sound = true;
 }
@@ -195,7 +195,6 @@ const BADGES = [
   { id: 'run1', e: '👟', t: 'A la calle', d: 'Sal a correr con GPS', f: () => (S.runs || []).length >= 1 },
   { id: 'run5', e: '🛣️', t: 'Cinco K', d: 'Corre 5 km en una salida', f: () => (S.runs || []).some(r => r.km >= 5) },
   { id: 'run25', e: '🗺️', t: 'Explorador', d: '25 km corridos en total', f: () => (S.runs || []).reduce((a, r) => a + r.km, 0) >= 25 },
-  { id: 'spin', e: '🎡', t: 'Suertudo', d: 'Completa un reto de la ruleta', f: () => S.log.some(l => l.kind === 'surprise') },
   { id: 'hr', e: '⏳', t: 'Una hora', d: '60 min en movimiento', f: t => t.mins >= 60 },
   { id: 'h5', e: '🚀', t: 'Cinco horas', d: '300 min en movimiento', f: t => t.mins >= 300 },
   { id: 'wt', e: '⚖️', t: 'Con datos', d: 'Registra tu peso 3 veces', f: () => S.weights.length >= 3 },
