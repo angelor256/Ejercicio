@@ -1,4 +1,3 @@
 /* Conexión a tu base de datos Supabase (sincronización entre dispositivos).
-   Pega aquí la URL del proyecto y la clave "anon" (pública; los datos quedan protegidos por RLS).
-   Si lo dejas vacío, la app funciona igual, solo que guarda en este dispositivo. */
-const CLOUD = { url: '', key: '' };
+   La clave es la "publishable/anon" (pública; los datos quedan protegidos por RLS). */
+const CLOUD = { url: 'https://iohrpgfqoqdxircrewfr.supabase.co', key: 'sb_publishable_Nr9B14NGDSPVctM8a6u7_g_zUjDo0Kp' };
