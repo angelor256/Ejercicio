@@ -7,7 +7,7 @@ const eIcon = e => e.gif ? `<span class="e g"><img src="ex/${e.id}.gif" alt="" l
 const eMedia = (e, cls = '') => e.gif ? `<div class="exgif ${cls}"><img src="ex/${e.id}.gif" alt="${esc(e.n)}"></div>` : `<div class="exhero" style="${cls === 'sm' ? 'width:96px;height:96px;font-size:3.2rem' : cls === 'xs' ? 'width:74px;height:74px;font-size:2.4rem;animation:none' : ''}">${e.emo}</div>`;
 
 const todayDow = () => new Date().getDay();
-const doneToday = () => S.log.some(l => l.d === dstr() && (l.kind === 'workout' || l.kind === 'minimal'));
+const doneToday = () => S.log.some(l => l.d === dstr() && (l.kind === 'workout' || l.kind === 'minimal' || l.kind === 'run'));
 function todayDay() { const t = dstr(); return S.plan.filter(x => x.dow === todayDow()).find(d => !S.log.some(l => l.d === t && l.day === d.id && l.kind !== 'surprise')) || null; }
 function nextDay() { const t = todayDow(); return [...S.plan].filter(d => d.dow != null).sort((a, b) => ((a.dow - t + 7) % 7 || 7) - ((b.dow - t + 7) % 7 || 7))[0] || S.plan[0]; }
 function moodNow() { if (doneToday()) return 'excited'; const a = activeDays(); const last = a.length ? a[a.length - 1] : S.created; return diffDays(last, dstr()) >= 3 ? 'sleepy' : 'happy'; }
@@ -56,6 +56,7 @@ function vHome() {
   <div class="card" style="display:flex;gap:12px;align-items:center;padding:14px 16px"><span style="font-size:1.6rem">💬</span><div class="sm" style="line-height:1.4"><b>Chispa dice:</b> ${says()}</div></div>
   <div class="lvl"><div class="row between sm"><b>Nivel ${li.n} · ${lvlTitle(li.n)}</b><span class="mut">${li.cur}/${li.need} XP</span></div><div class="bar"><b style="width:${li.pct}%"></b></div></div>
   ${mission}
+  ${typeof runCardHome === 'function' ? runCardHome() : ''}
   <div class="card"><div class="row between" style="margin-bottom:12px"><b>Tu semana</b><span class="pill">${w.sessions}/${Math.max(1, Math.min(S.plan.length, p.days))} misiones</span></div>${weekDotsHTML()}</div>
   <div class="sec"><h2>Retos de hoy</h2><span class="xs mut">Pequeños, fáciles, con XP</span></div>
   <div class="stack" style="gap:10px">${qs.map(q => `<button class="quest ${q.done ? 'done' : ''}" data-a="quest" data-i="${q.i}"><span class="e">${q.e}</span><span class="t">${esc(q.t)}</span>${q.done ? '' : `<span class="x">+${q.xp}</span>`}<span class="ck">${q.done ? '✓' : ''}</span></button>`).join('')}</div>
@@ -217,6 +218,7 @@ function vProgreso() {
   <div><div class="eyebrow">Tu evolución</div><h1 class="h-big">Mira <em class="fx">cuánto</em> has hecho</h1></div>
   <div class="grid2"><div class="stat"><b>${t.wo}</b><span>misiones completadas</span></div><div class="stat"><b>${t.mins}</b><span>minutos en movimiento</span></div>
     <div class="stat"><b>${st.n}🔥</b><span>días de racha</span></div><div class="stat"><b>${S.xp}</b><span>XP · nivel ${li.n}</span></div></div>
+  ${typeof runCardProg === 'function' ? runCardProg() : ''}
   <div class="card"><div class="row between" style="margin-bottom:6px"><b>⚖️ Mi peso</b><span class="pill">${cur} kg → ${p.target} kg</span></div>
     ${weightChart()}<div class="bar teal" style="margin:10px 0 8px"><b style="width:${eta.pct}%"></b></div><p class="sm mut" style="margin-bottom:14px">${eta.msg}</p>
     <div class="row" style="gap:10px"><div class="num grow"><button data-a="wAdj" data-d="-0.1">−</button><input id="wIn" type="number" step="0.1" inputmode="decimal" value="${cur}"><span>kg</span><button data-a="wAdj" data-d="0.1">＋</button></div><button class="btn" data-a="saveW">Guardar</button></div></div>

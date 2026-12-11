@@ -287,3 +287,13 @@ a{color:var(--a2)}
 #buddy .bb{position:absolute;bottom:calc(100% - 6px);left:50%;width:max-content;max-width:190px;padding:9px 13px;border-radius:16px;font-size:.8rem;line-height:1.3;font-weight:500;color:#fff;background:rgba(30,16,70,.92);border:1px solid var(--line);backdrop-filter:blur(10px);box-shadow:0 8px 24px rgba(0,0,0,.45);text-align:center;animation:pop .35s cubic-bezier(.2,1.4,.3,1)}
 #buddy .bb.hide{display:none}
 #buddy .bb::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:inherit;border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:translateX(-50%) rotate(45deg);border-radius:0 0 4px 0}
+
+/* ---- correr ---- */
+.rbig{font-family:var(--fh);font-size:5.2rem;line-height:1;font-weight:800;letter-spacing:-2px}.rbig small{font-size:1.4rem;color:var(--mut);letter-spacing:0}
+.center .stat,.stat.center{text-align:center}
+.rmap{position:relative;overflow:hidden;border-radius:22px;border:1px solid var(--line);background:#150d33;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:32px 32px;max-width:100%}
+.rtiles{position:absolute;inset:0;filter:invert(1) hue-rotate(180deg) brightness(.85) saturate(.55)}
+.rtiles img{position:absolute;width:256px;height:256px;max-width:none}
+.rmap svg{position:absolute;inset:0}
+.rattr{position:absolute;right:6px;bottom:4px;font-size:.62rem;color:#fff;opacity:.75;background:rgba(0,0,0,.35);padding:1px 6px;border-radius:8px}
+button.card{font:inherit;color:inherit;cursor:pointer}
