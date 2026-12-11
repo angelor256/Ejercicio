@@ -42,7 +42,7 @@ async function cPush() {
   try {
     const r = await cFetch('/rest/v1/chispa_state?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: { user_id: CL.s.uid, data: S, updated_at: new Date().toISOString() } });
     if (!r.ok) throw new Error('push ' + r.status);
-    CL.last = Date.now(); CL.dirty = false; CL.err = false;
+    CL.last = Date.now(); CL.dirty = false; CL.err = false; await pushSync();
   } catch (e) { CL.dirty = true; CL.err = true; }
   cBusy = false; cSave();
 }
@@ -73,6 +73,41 @@ async function cAfterLogin() {
 }
 async function cloudWipe() { if (!cOn()) return; try { await cFetch(`/rest/v1/chispa_state?user_id=eq.${CL.s.uid}`, { method: 'DELETE' }); } catch (e) { } }
 
+/* ---- avisos push (con la app cerrada) ---- */
+const PK = 'chispa.push', pushOnFlag = () => ls.getItem(PK) === '1';
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const b64u = s => { const p = '='.repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from([...r].map(c => c.charCodeAt(0))); };
+async function pushFn(body, extra = {}) { const c = cCfg(); return fetch(c.url.replace(/\/$/, '') + '/functions/v1/chispa-push', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: c.key, ...extra }, body: JSON.stringify(body) }); }
+async function pushSync() { // guarda suscripción + recordatorios + días de rutina para que el servidor sepa cuándo avisar
+  if (!pushOnFlag() || !cOn() || !S) return;
+  try {
+    const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (!sub) return;
+    await cFetch('/rest/v1/chispa_push?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: { user_id: CL.s.uid, sub: sub.toJSON(), tz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', rem: S.rem, plan_dows: [...new Set(S.plan.map(d => d.dow))], updated_at: new Date().toISOString() } });
+  } catch (e) { }
+}
+ACT.pushOn = async () => {
+  try {
+    if (!pushSupported()) return toast('Este navegador no soporta avisos push');
+    if (isIOS() && !isStandalone()) return toast('En iPhone: primero agrega la app a la pantalla de inicio y ábrela desde ahí');
+    if (await Notification.requestPermission() !== 'granted') return toast('Sin permiso no puedo avisarte 🙁');
+    toast('Activando…'); const r = await pushFn({ action: 'vapid' }); const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.pub) return toast('⚠️ El servidor de avisos aún no está listo (falta la función en Supabase)');
+    const reg = await navigator.serviceWorker.ready; let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(j.pub) });
+    ls.setItem(PK, '1'); await pushSync(); toast('🔔 ¡Listo! Te avisaré aunque la app esté cerrada'); render();
+  } catch (e) { toast('⚠️ No se pudo activar: ' + (e.message || e)); }
+};
+ACT.pushOff = async () => { try { const reg = await navigator.serviceWorker.getRegistration(), sub = reg && await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); if (cOn()) await cFetch(`/rest/v1/chispa_push?user_id=eq.${CL.s.uid}`, { method: 'DELETE' }); } catch (e) { } ls.removeItem(PK); toast('Avisos con app cerrada desactivados'); render(); };
+ACT.pushTest = async () => { try { toast('Enviando prueba…'); const r = await pushFn({ action: 'test' }, { 'x-user-token': CL.s.access_token }); toast(r.ok ? '📨 Enviado: debería llegarte en segundos' : '⚠️ No se pudo enviar la prueba (' + r.status + ')'); } catch (e) { toast('⚠️ ' + e.message); } };
+function pushCard() {
+  if (!cCfg()) return '';
+  if (!cOn()) return `<div class="tipbox sm" style="margin-top:12px">🔔 Para recibir avisos <b>con la app cerrada</b>, primero entra a tu cuenta (sección ☁️ Nube arriba).</div>`;
+  if (!pushSupported() || (isIOS() && !isStandalone())) return `<div class="tipbox sm" style="margin-top:12px">🔔 Para avisos con la app cerrada en iPhone, agrega Chispa a la pantalla de inicio (Compartir → Añadir a pantalla de inicio) y ábrela desde ahí.</div>`;
+  if (pushOnFlag()) return `<div class="card stack" style="gap:10px;margin-top:12px"><div class="row between"><b class="sm">✅ Avisos con la app cerrada</b><span class="pill">activos</span></div><div class="grid2"><button class="btn ghost sm" data-a="pushTest">📨 Probar ahora</button><button class="btn ghost sm" data-a="pushOff">Desactivar</button></div></div>`;
+  return `<button class="btn block" style="margin-top:12px" data-a="pushOn">🔔 Activar avisos con la app cerrada</button>`;
+}
 /* ---- UI ---- */
 const cAgo = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'hace un momento' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`; };
 function cloudCard() {

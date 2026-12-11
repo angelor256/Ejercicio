@@ -226,6 +226,7 @@ function vYo() {
   <div class="card">
     ${ns === 'granted' ? '<div class="pill" style="margin-bottom:6px">✅ Avisos del navegador activados</div>' : ns === 'denied' ? '<div class="pill" style="margin-bottom:6px">🚫 Avisos bloqueados en el navegador</div>' : ns === 'no' ? '' : '<button class="btn sm block" data-a="notifOn" style="margin-bottom:6px">🔔 Activar avisos en este dispositivo</button>'}
     ${['workout', 'water', 'move', 'sleep', 'weigh'].map(remRow).join('')}
+    ${typeof pushCard === 'function' ? pushCard() : ''}
     <div class="tipbox sm" style="margin-top:12px">💡 Los avisos suenan mientras la app esté abierta o instalada. Para que te avisen <b>siempre</b>, incluso con la app cerrada, descarga tus recordatorios como calendario y se convertirán en alarmas de tu teléfono.</div>
     <button class="btn block" style="margin-top:12px" data-a="exportICS">📅 Descargar alarmas para mi calendario</button></div>
   <div class="sec"><h2>🎨 Estilo</h2></div>
@@ -497,7 +498,7 @@ const REMMSG = {
 };
 async function notify(title, body, tag) {
   toast(`<b>${title}</b><br><span class="sm">${body}</span>`);
-  if (notifState() !== 'granted') return;
+  if (notifState() !== 'granted' || (typeof pushOnFlag === 'function' && pushOnFlag())) return;
   try { const reg = await navigator.serviceWorker?.getRegistration(); if (reg) return reg.showNotification(title, { body, tag, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [80, 40, 80] }); new Notification(title, { body, tag }); } catch (e) { try { new Notification(title, { body }); } catch (e2) { } }
 }
 function checkReminders(catchup) {
