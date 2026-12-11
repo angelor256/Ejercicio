@@ -27,7 +27,7 @@ const mem = {};
 const ls = (() => { try { localStorage.setItem('__t', '1'); localStorage.removeItem('__t'); return localStorage; } catch (e) { return { getItem: k => mem[k] ?? null, setItem: (k, v) => { mem[k] = v; }, removeItem: k => { delete mem[k]; } }; } })();
 let S = null;
 function load() { try { S = JSON.parse(ls.getItem(KEY)); } catch (e) { S = null; } if (S) migrate(); }
-function save() { try { ls.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
+function save() { if (S) S._u = Date.now(); try { ls.setItem(KEY, JSON.stringify(S)); } catch (e) { } if (typeof cloudQueue === 'function') cloudQueue(); }
 function migrate() {
   S.badges ||= {}; S.log ||= []; S.weights ||= []; S.qset ||= {}; S.qdone ||= {}; S.water ||= {}; S.claim ||= {}; S.fired ||= {}; S.spin ||= {};
   if (S.pv !== 2) { if (!S.edited && S.p && S.p.place !== 'home' && S.plan) S.plan = genPlan(S.p); S.pv = 2; }

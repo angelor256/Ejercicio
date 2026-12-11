@@ -249,6 +249,7 @@ function vYo() {
   return `<div class="stack">
   <div class="row" style="gap:16px"><div style="width:84px;flex:none">${mascot(stageOf(li.n), moodNow(), 84)}</div><div><div class="eyebrow">Perfil</div><h1 class="h-mid" style="font-size:1.6rem">${esc(p.name)}</h1><div class="mut sm">Nivel ${li.n} · ${lvlTitle(li.n)}</div></div></div>
   <div class="card"><div class="row between"><div class="sm"><b>${GOALS[p.goal].e} ${GOALS[p.goal].t}</b><div class="mut xs">${p.days} días · ${p.mins} min · ${{ home: 'en casa', db: 'con mancuernas', gym: 'en el gym' }[p.place]}</div></div><button class="btn ghost sm" data-a="editProfile">Editar</button></div></div>
+  ${typeof cloudCard === 'function' ? cloudCard() : ''}
   <div class="sec"><h2>🔔 Recordatorios</h2></div>
   <div class="card">
     ${ns === 'granted' ? '<div class="pill" style="margin-bottom:6px">✅ Avisos del navegador activados</div>' : ns === 'denied' ? '<div class="pill" style="margin-bottom:6px">🚫 Avisos bloqueados en el navegador</div>' : ns === 'no' ? '' : '<button class="btn sm block" data-a="notifOn" style="margin-bottom:6px">🔔 Activar avisos en este dispositivo</button>'}
@@ -276,7 +277,7 @@ const dl = (name, text, type) => { const a = document.createElement('a'); a.href
 ACT.exportJSON = () => dl(`chispa-${dstr()}.json`, JSON.stringify(S), 'application/json');
 CHG.importJSON = (d, el) => { const f = el.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.p || !o.plan) throw 0; S = o; migrate(); save(); toast('✅ Datos importados'); boot(); } catch (e) { toast('Ese archivo no parece válido'); } }); };
 ACT.resetAll = () => sheet(`<h2 class="h-mid">¿Borrar todo?</h2><p class="mut sm" style="margin:8px 0 16px">Se eliminará tu rutina, progreso e insignias de este dispositivo. No se puede deshacer.</p><div class="stack" style="gap:10px"><button class="btn danger block" data-a="resetOK">Sí, borrar todo</button><button class="btn ghost block" data-a="closeSheet">Cancelar</button></div>`);
-ACT.resetOK = () => { ls.removeItem(KEY); S = null; closeSheet(); boot(); };
+ACT.resetOK = async () => { if (typeof cloudWipe === 'function') await cloudWipe(); ls.removeItem(KEY); S = null; closeSheet(); boot(); };
 function buildICS() {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Chispa//ES', 'CALSCALE:GREGORIAN'], now = new Date(), stamp = `${dstr(now).replace(/-/g, '')}T${pad(now.getHours())}${pad(now.getMinutes())}00`;
   const BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'], day0 = dstr().replace(/-/g, '');
@@ -319,7 +320,7 @@ function renderOB() {
   if (s === 0) {
     el.innerHTML = `<div class="in mid center"><div class="hero">${mascot(2, 'excited', 190)}</div><div><h1 class="h-big" style="font-size:2.4rem">Hola, soy <em class="fx">Chispa</em></h1><p class="mut" style="margin-top:12px;line-height:1.5">Sé que el ejercicio no es lo tuyo… y está bien.<br>Vamos a hacerlo diferente: <b>poquito, divertido y a tu manera</b>. Yo armo tu rutina, tú la editas como quieras, y juntos la convertimos en un juego.</p></div>
     <div class="field" style="text-align:left"><label>¿CÓMO TE LLAMO?</label><input class="inp" id="obName" maxlength="20" placeholder="Tu nombre" value="${esc(d.name)}" data-i="obName" autocomplete="given-name"></div>
-    <button class="btn block" data-a="obNext">Empezar ✨</button></div>`; return;
+    <button class="btn block" data-a="obNext">Empezar ✨</button>${typeof cCfg === 'function' && cCfg() ? '<button class="btn ghost sm" data-a="cOpen">☁️ Ya tengo cuenta</button>' : ''}</div>`; return;
   }
   if (s === 1) { title = `¿Qué quieres lograr${d.name ? ', ' + esc(d.name) : ''}?`; sub = 'Elige lo que más te mueva.'; body = Object.entries(GOALS).map(([k, g]) => opt('goal', k, g.e, g.t, g.d)).join(''); }
   if (s === 2) { title = '¿Qué cuerpo te imaginas?'; sub = 'Esto decide qué músculos trabajamos más.'; body = Object.entries(BODIES).map(([k, g]) => opt('body', k, g.e, g.t, g.d)).join(''); }
@@ -649,9 +650,9 @@ document.addEventListener('input', e => { const el = e.target.closest('[data-i]'
 function boot() {
   load(); closeSheet();
   ['#player', '#editor'].forEach(s => $(s).classList.add('hide'));
-  if (!S) { startOB(false); return; }
-  UI.ob = false; $('#ob').classList.add('hide'); $('#app').classList.remove('hide'); render(); initReminders(); buddyInit();
+  if (!S) { startOB(false); if (typeof cloudStart === 'function') cloudStart(); return; }
+  UI.ob = false; $('#ob').classList.add('hide'); $('#app').classList.remove('hide'); render(); initReminders(); buddyInit(); if (typeof cloudStart === 'function') cloudStart();
 }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !UI.ob) { checkReminders(true); if (!P && !M) render(); } });
-boot();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
