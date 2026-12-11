@@ -30,3 +30,7 @@ select cron.schedule('chispa-push-tick', '* * * * *', $$
     body := '{"action":"tick"}'::jsonb
   );
 $$);
+
+-- permisos para la función del servidor (necesario en proyectos nuevos de Supabase)
+grant usage on schema public to service_role;
+grant all on public.chispa_vapid, public.chispa_push, public.chispa_state to service_role;
