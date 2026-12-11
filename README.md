@@ -11,3 +11,6 @@ App web instalable (PWA), en español, para quien odia o no sabe por dónde empe
 
 ## Usar
 Sirve la carpeta con cualquier servidor estático (`python3 -m http.server`) o publícala en GitHub Pages y ábrela en el celular → "Añadir a pantalla de inicio".
+
+## Créditos
+Las imágenes de los ejercicios (ex/*.gif) se generaron a partir de [free-exercise-db](https://github.com/yuhonas/free-exercise-db) (dominio público / Unlicense).

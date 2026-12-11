@@ -1,4 +1,5 @@
 'use strict';
+Object.values(EX).forEach(e => { e.gif = typeof GIFSET !== 'undefined' && GIFSET.has(e.id); });
 /* ============ utilidades ============ */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -29,6 +30,7 @@ function load() { try { S = JSON.parse(ls.getItem(KEY)); } catch (e) { S = null;
 function save() { try { ls.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 function migrate() {
   S.badges ||= {}; S.log ||= []; S.weights ||= []; S.qset ||= {}; S.qdone ||= {}; S.water ||= {}; S.claim ||= {}; S.fired ||= {}; S.spin ||= {};
+  if (S.pv !== 2) { if (!S.edited && S.p && S.p.place !== 'home' && S.plan) S.plan = genPlan(S.p); S.pv = 2; }
   S.rem ||= defaultRem('noche'); S.theme ||= 'fuego'; if (S.sound === undefined) S.sound = true;
 }
 function defaultRem(when) {
@@ -43,10 +45,13 @@ function defaultRem(when) {
 const eqOK = (e, p) => p.place === 'gym' || (p.place === 'db' && e.eq !== 'gym') || e.eq === 'none';
 const exMods = p => ({ 'sentbulg': 1, 'zanc': 1, 'zancdb': 1, 'burpee': 1 });
 function cands(g, p, used, maxLvl) { return Object.values(EX).filter(e => e.g === g && eqOK(e, p) && e.lvl <= maxLvl && !(p.nojump && e.jump) && !used.has(e.id)); }
+/* prioridad de equipo: en el gym primero máquinas/poleas/barras, luego mancuernas, y solo si no hay nada, peso corporal */
+const tierOf = (e, p) => p.place === 'gym' ? (e.eq === 'gym' ? 0 : e.eq === 'db' ? 1 : 2) : p.place === 'db' ? (e.eq === 'db' ? 0 : 1) : 0;
 function pick(g, p, used, rnd, maxLvl = p.level) {
   let c = cands(g, p, used, maxLvl);
   if (!c.length) c = cands(g, p, used, 3);
   if (!c.length) return null;
+  const best = Math.min(...c.map(e => tierOf(e, p))); c = c.filter(e => tierOf(e, p) === best);
   const w = c.map(e => {
     let x = e.lvl === p.level ? 3 : e.lvl === p.level - 1 ? 2 : 1;
     if (p.place === 'gym' && e.eq === 'gym') x *= 3;
@@ -72,7 +77,11 @@ function biasGroups(g, p) {
   if (p.body === 'tonificado') g = g.map((x, i) => x === 'brazos' && i > 4 ? 'core' : x);
   return g;
 }
-function funPool(p) { return Object.values(EX).filter(e => e.fun && eqOK(e, p) && !(p.nojump && e.jump) && e.lvl <= Math.max(1, p.level)); }
+function funPool(p) {
+  let pool = Object.values(EX).filter(e => e.fun && eqOK(e, p) && !(p.nojump && e.jump) && e.lvl <= Math.max(1, p.level));
+  if (p.place === 'gym') { const g = pool.filter(e => e.eq === 'gym'); if (g.length) pool = g; }
+  return pool;
+}
 function funPick(p, used, rnd) {
   const pref = { baile: ['baile'], boxeo: ['boxeo'], caminar: ['marcha', 'caminadora', 'lateral'] }[p.fun] || [];
   const pool = funPool(p).filter(e => !used.has(e.id));
@@ -92,10 +101,15 @@ function genDay(type, p, rnd, label) {
   const warms = shuffle(Object.values(EX).filter(e => e.warm && !used.has(e.id)), rnd);
   items.push(mkItem(warms[0], 1, p, 'w')); used.add(warms[0].id);
   if (type === 'fun') {
-    const n = clamp(Math.round((p.mins - 6 - (p.mins >= 30 ? 4 : 2)) / 2.8), 2, 6);
-    for (let i = 0; i < n; i++) {
-      const e = funPick(p, used, rnd); if (!e) break; used.add(e.id);
-      items.push({ ex: e.id, sets: e.val >= 240 ? 1 : 2, v: defVal(e, p), k: 'm' });
+    if (p.place === 'gym') {
+      const C = Math.max(8, p.mins - 8), n = clamp(Math.round(C / 6), 2, 4), v = clamp(Math.round(C / n) * 60, 180, 480);
+      for (let i = 0; i < n; i++) { const e = funPick(p, used, rnd); if (!e) break; used.add(e.id); items.push({ ex: e.id, sets: 1, v, k: 'm' }); }
+    } else {
+      const n = clamp(Math.round((p.mins - 6 - (p.mins >= 30 ? 4 : 2)) / 2.8), 2, 6);
+      for (let i = 0; i < n; i++) {
+        const e = funPick(p, used, rnd); if (!e) break; used.add(e.id);
+        items.push({ ex: e.id, sets: e.val >= 240 ? 1 : 2, v: defVal(e, p), k: 'm' });
+      }
     }
     for (let i = 0; i < (p.mins >= 30 ? 2 : 1); i++) { const e = pick('core', p, used, rnd); if (e) { used.add(e.id); items.push(mkItem(e, 2, p, 'm')); } }
   } else {
@@ -106,12 +120,12 @@ function genDay(type, p, rnd, label) {
       const e = pick(gs[i % gs.length], p, used, rnd); if (!e) continue;
       used.add(e.id); items.push(mkItem(e, sets, p, 'm'));
     }
-    if (hasFin) { const e = funPick(p, used, rnd); if (e) { used.add(e.id); items.push({ ex: e.id, sets: e.val >= 240 ? 1 : 2, v: defVal(e, p), k: 'f' }); } }
+    if (hasFin) { const e = funPick(p, used, rnd); if (e) { used.add(e.id); items.push({ ex: e.id, sets: e.val >= 240 ? 1 : 2, v: e.val >= 240 ? Math.min(240, defVal(e, p)) : defVal(e, p), k: 'f' }); } }
   }
   const cools = shuffle(Object.values(EX).filter(e => e.cool && !used.has(e.id)), rnd);
   for (let i = 0; i < nCool; i++) items.push(mkItem(cools[i], 1, p, 'c'));
   let name = DAYTPL[type].n, em = DAYTPL[type].e;
-  if (type === 'fun') { const f = { baile: ['Cardio sin aburrirte', '🕺'], boxeo: ['Rey del ring', '🥊'], caminar: ['Paseo con poderes', '🚶'] }[p.fun]; if (f) { name = f[0]; em = f[1]; } }
+  if (type === 'fun') { const f = { baile: ['Cardio sin aburrirte', '🕺'], boxeo: ['Rey del ring', '🥊'], caminar: ['Paseo con poderes', '🚶'] }[p.fun]; if (f) { name = f[0]; em = f[1]; } if (p.place === 'gym') { name = 'Cardio en máquinas'; em = '🏃'; } }
   return { id: uid(), type, name: name + (label ? ' ' + label : ''), e: em, dow: null, items };
 }
 function genPlan(p) {
@@ -140,7 +154,7 @@ function swapOptions(day, idx) {
     if (it.k === 'w') return e.warm; if (it.k === 'c') return e.cool;
     if (it.k === 'f') return e.fun;
     return e.g === cur.g && !e.warm && !e.cool && e.lvl <= Math.min(3, p.level + 1);
-  });
+  }).sort((a, b) => tierOf(a, p) - tierOf(b, p));
 }
 
 /* ============ XP, niveles, racha, insignias ============ */
@@ -257,28 +271,39 @@ function sheet(html) { $('#sheetRoot').innerHTML = `<div class="scrim" data-a="c
 function closeSheet() { $('#sheetRoot').innerHTML = ''; }
 function modal(html) { const d = document.createElement('div'); d.className = 'modal'; d.innerHTML = `<div class="box">${html}</div>`; $('#modalRoot').appendChild(d); return d; }
 
-/* ============ Chispa, la mascota ============ */
+/* ============ Chispa, la mascota (versión chivo) ============ */
 let mid = 0;
 function mascot(stage = 1, mood = 'happy', size = 170) {
-  const id = 'm' + (mid++);
-  const eyes = mood === 'sleepy'
-    ? `<path d="M68 114q12 9 24 0M108 114q12 9 24 0" stroke="#2a1342" stroke-width="5" fill="none" stroke-linecap="round"/>`
-    : `<g class="eyes"><ellipse cx="80" cy="112" rx="12" ry="15" fill="#fff"/><ellipse cx="120" cy="112" rx="12" ry="15" fill="#fff"/><circle cx="83" cy="115" r="7" fill="#2a1342"/><circle cx="117" cy="115" r="7" fill="#2a1342"/><circle cx="86" cy="111" r="2.6" fill="#fff"/><circle cx="120" cy="111" r="2.6" fill="#fff"/></g>`;
-  const mouth = mood === 'sleepy' ? `<path d="M92 146h16" stroke="#2a1342" stroke-width="5" stroke-linecap="round"/><text x="140" y="80" font-size="22" fill="#fff" opacity=".8" font-family="serif">z</text><text x="152" y="62" font-size="16" fill="#fff" opacity=".6" font-family="serif">z</text>`
-    : mood === 'excited' ? `<path d="M82 138q18 30 36 0z" fill="#2a1342"/><path d="M91 152q9-8 18 0" fill="#ff7a8a"/>`
-      : `<path d="M86 140q14 14 28 0" stroke="#2a1342" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-  const star = (x, y, s, c = '#fff') => `<path class="tw" d="M${x} ${y - s}L${x + s * .3} ${y - s * .3}L${x + s} ${y}L${x + s * .3} ${y + s * .3}L${x} ${y + s}L${x - s * .3} ${y + s * .3}L${x - s} ${y}L${x - s * .3} ${y - s * .3}Z" fill="${c}"/>`;
-  let extra = '', front = '';
-  if (stage >= 2) extra += star(30, 70, 9) + star(172, 100, 7, 'var(--a3)') + star(160, 40, 6);
-  if (stage >= 4) extra += `<g class="spin"><circle cx="100" cy="120" r="94" fill="none" stroke="var(--a3)" stroke-width="2" stroke-dasharray="3 12" stroke-linecap="round" opacity=".8"/></g>`;
-  if (stage >= 3) front += `<path d="M44 92q56-26 112 0l-4 14q-52-22-104 0z" fill="var(--a3)"/><circle cx="100" cy="82" r="6" fill="#fff" opacity=".9"/>`;
-  if (stage >= 5) front += `<path d="M76 30l8 22 16-18 16 18 8-22 4 34H72z" fill="#ffd34d" stroke="#e8a800" stroke-width="2" stroke-linejoin="round" transform="translate(0 -14)"/>`;
-  return `<svg class="mascot" viewBox="0 0 200 224" width="${size}" height="${size * 1.12}" aria-hidden="true">
+  const id = 'm' + (mid++), sl = mood === 'sleepy', ex = mood === 'excited';
+  const star = (x, y, s, col = '#fff') => `<path class="tw" d="M${x} ${y - s}L${x + s * .3} ${y - s * .3}L${x + s} ${y}L${x + s * .3} ${y + s * .3}L${x} ${y + s}L${x - s * .3} ${y + s * .3}L${x - s} ${y}L${x - s * .3} ${y - s * .3}Z" fill="${col}"/>`;
+  const arm = (d, hand) => `<path d="${d}" stroke="var(--a1)" stroke-width="15" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="var(--a2)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/><circle cx="${hand[0]}" cy="${hand[1]}" r="${hand[2] || 11}" fill="var(--a2)" stroke="var(--a1)" stroke-width="3"/>`;
+  const flexL = `<g>${arm('M34 156L6 150L8 116', [8, 110, 12])}<circle class="pump" cx="17" cy="148" r="10" fill="var(--a1)"/></g>`;
+  const flexR = `<g>${arm('M166 156L194 150L192 116', [192, 110, 12])}<circle class="pump" cx="183" cy="148" r="10" fill="var(--a1)"/></g>`;
+  const armL = sl ? arm('M32 160L16 196', [15, 200]) : flexL;
+  const armR = sl ? arm('M168 160L184 196', [185, 200]) : ex ? flexR : arm('M168 158L194 178', [198, 183]);
+  const lens = (x, dy) => `<g transform="translate(${x} ${dy})"><path d="M0 0h40q5 0 5 6v8q0 15-17 15H17Q0 29 0 14z" fill="#140828"/><path d="M5 4h14l-13 22H3z" fill="#fff" opacity=".28"/><path class="tw" d="M26 5h6l-10 20h-6z" fill="#fff" opacity=".18"/></g>`;
+  const shades = sl
+    ? `<g transform="translate(0 -34)">${lens(54, 100)}${lens(101, 100)}<path d="M99 106h3" stroke="#140828" stroke-width="5"/></g><path d="M66 122q10 9 20 0M114 122q10 9 20 0" stroke="#2a1342" stroke-width="5" fill="none" stroke-linecap="round"/>`
+    : `${lens(53, 98)}${lens(102, 98)}<path d="M98 106h4" stroke="#140828" stroke-width="5"/><path d="M53 104l-9-3M147 104l9-3" stroke="#140828" stroke-width="4" stroke-linecap="round"/>`;
+  const mouth = sl ? `<path d="M92 156h16" stroke="#2a1342" stroke-width="5" stroke-linecap="round"/><text x="150" y="80" font-size="22" fill="#fff" opacity=".85" font-family="serif" font-style="italic">z</text><text x="164" y="60" font-size="16" fill="#fff" opacity=".6" font-family="serif" font-style="italic">z</text>`
+    : ex ? `<path d="M82 148q18 32 38 -2z" fill="#2a1342"/><path d="M92 162q10-8 20-2" fill="#ff7a8a"/>`
+      : `<path d="M86 150q16 13 32-6" stroke="#2a1342" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M118 144l5-3" stroke="#2a1342" stroke-width="4" stroke-linecap="round"/>`;
+  let back = '', mid2 = '', front = '';
+  if (stage >= 4) back += `<g class="spin"><circle cx="100" cy="125" r="100" fill="none" stroke="var(--a3)" stroke-width="2.5" stroke-dasharray="2 13" stroke-linecap="round" opacity=".9"/></g>`;
+  if (stage >= 4) back += `<path d="M58 112Q12 166 22 226Q100 204 178 226Q188 166 142 112Z" fill="var(--a3)" opacity=".92"/><path d="M58 112Q30 160 34 214Q70 200 90 204Q50 170 58 112Z" fill="#000" opacity=".16"/>`;
+  if (stage >= 2) front += star(26, 60, 9) + star(178, 92, 7, 'var(--a3)') + star(168, 36, 6);
+  if (stage >= 2) mid2 += `<path d="M40 92Q100 62 160 92l-3 17Q100 82 43 109z" fill="var(--a3)"/><path d="M40 92Q100 62 160 92" stroke="#fff" stroke-opacity=".4" stroke-width="2" fill="none"/>`;
+  if (stage >= 3) mid2 += `<path d="M104 172l-22 28h14l-6 22 24-30h-14z" fill="#ffe14d" stroke="#ff9d00" stroke-width="2" stroke-linejoin="round"/>`;
+  if (stage >= 5) front += `<path d="M72 44l8 24 20-20 20 20 8-24 5 36H67z" fill="#ffd34d" stroke="#e8a000" stroke-width="2.5" stroke-linejoin="round" transform="translate(0 -22)"/><circle cx="100" cy="36" r="5" fill="#ff4f6d"/>`;
+  const shoe = x => `<path d="M${x} 242q0-17 15-17h14q13 0 17 17z" fill="#fff"/><rect x="${x - 3}" y="239" width="50" height="9" rx="4.5" fill="var(--a3)"/><path d="M${x + 12} 232h14M${x + 14} 237h12" stroke="#c9c2e6" stroke-width="2" stroke-linecap="round"/>`;
+  return `<svg class="mascot" viewBox="-16 -6 232 262" width="${size}" height="${size * 262 / 232}" aria-hidden="true">
   <defs><linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--a2)"/><stop offset=".55" stop-color="var(--a1)"/><stop offset="1" stop-color="var(--a1)"/></linearGradient>
   <linearGradient id="${id}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset="1" stop-color="var(--a2)"/></linearGradient></defs>
-  ${extra}
-  <path class="flame" d="M100 10C118 50 176 78 176 142c0 50-36 72-76 72s-76-22-76-72c0-40 30-56 46-86 8 24 22 22 30-46z" fill="url(#${id}a)"/>
-  <path class="inner" d="M100 74c10 26 52 44 52 82 0 32-24 48-52 48s-52-16-52-48c0-28 20-38 30-58 6 16 16 16 22-24z" fill="url(#${id}b)" opacity=".55"/>
-  <circle cx="62" cy="136" r="9" fill="#ff7a8a" opacity=".55"/><circle cx="138" cy="136" r="9" fill="#ff7a8a" opacity=".55"/>
-  ${eyes}${mouth}${front}</svg>`;
+  ${back}
+  <rect x="73" y="200" width="14" height="34" rx="7" fill="var(--a1)"/><rect x="113" y="200" width="14" height="34" rx="7" fill="var(--a1)"/>${shoe(54)}${shoe(100).replace(/x="97"/, 'x="97"')}
+  <g class="flame"><path d="M100 10C118 50 176 78 176 142c0 50-36 72-76 72s-76-22-76-72c0-40 30-56 46-86 8 24 22 22 30-46z" fill="url(#${id}a)"/>
+  <path class="inner" d="M100 74c10 26 52 44 52 82 0 32-24 48-52 48s-52-16-52-48c0-28 20-38 30-58 6 16 16 16 22-24z" fill="url(#${id}b)" opacity=".5"/></g>
+  ${armL}${armR}${mid2}
+  <circle cx="62" cy="146" r="8" fill="#ff7a8a" opacity=".5"/><circle cx="138" cy="146" r="8" fill="#ff7a8a" opacity=".5"/>
+  ${shades}${mouth}${front}</svg>`;
 }

@@ -3,6 +3,9 @@ const UI = { tab: 'home', edit: null, addG: 'todos', ob: false };
 const ACT = {}, CHG = {};
 
 /* ============ helpers de estado del día ============ */
+const eIcon = e => e.gif ? `<span class="e g"><img src="ex/${e.id}.gif" alt="" loading="lazy"></span>` : `<span class="e">${e.emo}</span>`;
+const eMedia = (e, cls = '') => e.gif ? `<div class="exgif ${cls}"><img src="ex/${e.id}.gif" alt="${esc(e.n)}"></div>` : `<div class="exhero" style="${cls === 'sm' ? 'width:96px;height:96px;font-size:3.2rem' : cls === 'xs' ? 'width:74px;height:74px;font-size:2.4rem;animation:none' : ''}">${e.emo}</div>`;
+
 const todayDow = () => new Date().getDay();
 const doneToday = () => S.log.some(l => l.d === dstr() && (l.kind === 'workout' || l.kind === 'minimal'));
 function todayDay() { const t = dstr(); return S.plan.filter(x => x.dow === todayDow()).find(d => !S.log.some(l => l.d === t && l.day === d.id && l.kind !== 'surprise')) || null; }
@@ -99,7 +102,7 @@ ACT.newDayOK = d => { const nd = genDay(d.k, S.p, Math.random, ''); nd.dow = nul
 const curDay = () => S.plan.find(d => d.id === UI.edit);
 function renderEditor() {
   const d = curDay(), el = $('#editor'); if (!d) { el.classList.add('hide'); return; }
-  const sec = k => { const its = d.items.map((it, i) => ({ it, i })).filter(x => x.it.k === k); if (!its.length) return ''; return `<div class="sechead">${secName(k)}</div><div class="stack" style="gap:8px">${its.map(({ it, i }) => { const e = EX[it.ex]; return `<button class="exrow" data-a="itemSheet" data-i="${i}"><span class="e">${e.emo}</span><span><div class="n">${e.n}</div><div class="s">${itemTxt(it)}${e.eq !== 'none' ? ' · ' + (e.eq === 'db' ? 'mancuernas' : 'gimnasio') : ''}</div></span><span class="go">⋯</span></button>`; }).join('')}</div>`; };
+  const sec = k => { const its = d.items.map((it, i) => ({ it, i })).filter(x => x.it.k === k); if (!its.length) return ''; return `<div class="sechead">${secName(k)}</div><div class="stack" style="gap:8px">${its.map(({ it, i }) => { const e = EX[it.ex]; return `<button class="exrow" data-a="itemSheet" data-i="${i}">${eIcon(e)}<span><div class="n">${e.n}</div><div class="s">${itemTxt(it)}${e.eq !== 'none' ? ' · ' + (e.eq === 'db' ? 'mancuernas' : 'gimnasio') : ''}</div></span><span class="go">⋯</span></button>`; }).join('')}</div>`; };
   el.classList.remove('hide');
   el.innerHTML = `<div class="in"><div class="topbar"><button class="icon-btn" data-a="closeEdit" aria-label="Volver">←</button><div class="grow"><div class="eyebrow">Editando</div></div><button class="icon-btn" data-a="delDay" aria-label="Eliminar día">🗑</button></div>
   <div class="row"><div class="day"><div class="em">${d.e}</div></div><input class="inp" value="${esc(d.name)}" data-c="dayName" maxlength="32" aria-label="Nombre del día"></div>
@@ -116,7 +119,7 @@ ACT.delDayOK = () => { if (S.plan.length <= 1) { closeSheet(); return toast('Nec
 ACT.regenDay = () => { const x = curDay(); const nd = genDay(x.type || 'full', S.p, Math.random, ''); x.items = nd.items; save(); renderEditor(); toast('🎲 Día renovado'); };
 ACT.itemSheet = d => {
   const x = curDay(), i = +d.i, it = x.items[i], e = EX[it.ex], time = e.kind === 'time';
-  sheet(`<div class="row" style="gap:14px;margin-bottom:12px"><div class="exhero" style="width:74px;height:74px;font-size:2.4rem;animation:none">${e.emo}</div><div><h2 class="h-mid">${e.n}</h2><div class="mut sm">${GROUPS[e.g] ? GROUPS[e.g][1] : 'Movilidad'}</div></div></div>
+  sheet(`<div class="row" style="gap:14px;margin-bottom:12px">${eMedia(e,'xs')}<div><h2 class="h-mid">${e.n}</h2><div class="mut sm">${GROUPS[e.g] ? GROUPS[e.g][1] : 'Movilidad'}</div></div></div>
   <div class="tipbox" style="margin-bottom:14px">${e.tip}</div>
   <div class="grid2" style="margin-bottom:14px"><div class="field"><label>SERIES</label><div class="num"><button data-a="itm" data-i="${i}" data-f="sets" data-d="-1">−</button><input value="${it.sets}" readonly><button data-a="itm" data-i="${i}" data-f="sets" data-d="1">＋</button></div></div>
   <div class="field"><label>${time ? 'SEGUNDOS' : 'REPETICIONES'}</label><div class="num"><button data-a="itm" data-i="${i}" data-f="v" data-d="-1">−</button><input value="${it.v}" readonly><button data-a="itm" data-i="${i}" data-f="v" data-d="1">＋</button></div></div></div>
@@ -128,14 +131,14 @@ ACT.delItem = d => { const x = curDay(); if (x.items.length <= 1) return toast('
 ACT.moveItem = d => { const x = curDay(), i = +d.i, j = i + +d.d; if (j < 0 || j >= x.items.length) return; const a = x.items[i], b = x.items[j]; if (a.k !== b.k) return toast('Solo puedes mover dentro del mismo bloque'); [x.items[i], x.items[j]] = [b, a]; S.edited = true; save(); renderEditor(); ACT.itemSheet({ i: j }); };
 ACT.swapSheet = d => {
   const x = curDay(), opts = swapOptions(x, +d.i);
-  sheet(`<h2 class="h-mid" style="margin-bottom:4px">Cambiar por…</h2><p class="mut sm" style="margin-bottom:12px">Alternativas parecidas que puedes hacer con tu equipo.</p><div class="stack" style="gap:8px">${opts.length ? opts.map(e => `<button class="exrow" data-a="swapOK" data-i="${d.i}" data-id="${e.id}"><span class="e">${e.emo}</span><span><div class="n">${e.n}</div><div class="s">${e.tip.slice(0, 58)}…</div></span></button>`).join('') : '<p class="mut">No hay más alternativas con tu equipo. Prueba cambiar tu equipo en “Mis datos”.</p>'}</div>`);
+  sheet(`<h2 class="h-mid" style="margin-bottom:4px">Cambiar por…</h2><p class="mut sm" style="margin-bottom:12px">Alternativas parecidas que puedes hacer con tu equipo.</p><div class="stack" style="gap:8px">${opts.length ? opts.map(e => `<button class="exrow" data-a="swapOK" data-i="${d.i}" data-id="${e.id}">${eIcon(e)}<span><div class="n">${e.n}</div><div class="s">${e.tip.slice(0, 58)}…</div></span></button>`).join('') : '<p class="mut">No hay más alternativas con tu equipo. Prueba cambiar tu equipo en “Mis datos”.</p>'}</div>`);
 };
 ACT.swapOK = d => { const x = curDay(), it = x.items[+d.i], e = EX[d.id]; it.ex = e.id; it.v = defVal(e, S.p); if (e.val >= 240) it.sets = 1; S.edited = true; save(); closeSheet(); renderEditor(); toast(`${e.emo} Cambiado a ${e.n}`); checkBadges(); };
 ACT.addExSheet = () => {
   const x = curDay(), inDay = new Set(x.items.map(i => i.ex)), p = S.p;
-  const list = Object.values(EX).filter(e => !e.warm && !e.cool && eqOK(e, p) && !inDay.has(e.id) && (UI.addG === 'todos' || e.g === UI.addG));
+  const list = Object.values(EX).filter(e => !e.warm && !e.cool && eqOK(e, p) && !inDay.has(e.id) && (UI.addG === 'todos' || e.g === UI.addG)).sort((x, y) => tierOf(x, p) - tierOf(y, p));
   sheet(`<h2 class="h-mid" style="margin-bottom:10px">Añadir ejercicio</h2><div class="row wrap" style="gap:8px;margin-bottom:12px"><button class="chip ${UI.addG === 'todos' ? 'on' : ''}" data-a="addG" data-g="todos">Todos</button>${Object.entries(GROUPS).map(([g, v]) => `<button class="chip ${UI.addG === g ? 'on' : ''}" data-a="addG" data-g="${g}">${v[0]} ${v[1]}</button>`).join('')}</div>
-  <div class="stack" style="gap:8px">${list.map(e => `<button class="exrow" data-a="addEx" data-id="${e.id}"><span class="e">${e.emo}</span><span><div class="n">${e.n}</div><div class="s">${GROUPS[e.g][1]}${e.eq !== 'none' ? ' · ' + (e.eq === 'db' ? 'mancuernas' : 'gimnasio') : ''}</div></span><span class="go">＋</span></button>`).join('')}</div>`);
+  <div class="stack" style="gap:8px">${list.map(e => `<button class="exrow" data-a="addEx" data-id="${e.id}">${eIcon(e)}<span><div class="n">${e.n}</div><div class="s">${GROUPS[e.g][1]}${e.eq !== 'none' ? ' · ' + (e.eq === 'db' ? 'mancuernas' : 'gimnasio') : ''}</div></span><span class="go">＋</span></button>`).join('')}</div>`);
 };
 ACT.addG = d => { UI.addG = d.g; ACT.addExSheet(); };
 ACT.addEx = d => { const x = curDay(), e = EX[d.id]; const at = x.items.findIndex(i => i.k === 'f' || i.k === 'c'); const it = { ex: e.id, sets: e.val >= 240 ? 1 : (S.p.level === 1 ? 2 : 3), v: defVal(e, S.p), k: 'm' }; x.items.splice(at < 0 ? x.items.length : at, 0, it); S.edited = true; save(); closeSheet(); renderEditor(); toast(`${e.emo} ${e.n} añadido`); checkBadges(); };
@@ -374,7 +377,7 @@ function finishOB() {
   if (OB.edit) { S.p = Object.assign(S.p, d); S.plan = genPlan(S.p); S.rem.workout.time = defaultRem(d.when).workout.time; }
   else {
     const p = { ...d, startWeight: d.weight, waterGoal: 8, rest: 45 };
-    S = { v: 1, p, plan: [], log: [], weights: [{ d: dstr(), kg: d.weight }], xp: 0, badges: {}, qset: {}, qdone: {}, water: {}, claim: {}, fired: {}, spin: {}, rem: defaultRem(d.when), theme: 'fuego', sound: true, created: dstr() };
+    S = { v: 1, pv: 2, p, plan: [], log: [], weights: [{ d: dstr(), kg: d.weight }], xp: 0, badges: {}, qset: {}, qdone: {}, water: {}, claim: {}, fired: {}, spin: {}, rem: defaultRem(d.when), theme: 'fuego', sound: true, created: dstr() };
     S.plan = genPlan(p);
   }
   save(); UI.ob = false; UI.tab = OB.edit ? 'plan' : 'home';
@@ -423,19 +426,19 @@ function renderP() {
   const top = `<div class="topbar"><div class="dots">${P.steps.map((_, i) => `<i class="${i < P.i ? 'on' : ''}" style="${i === P.i ? 'background:rgba(255,255,255,.45)' : ''}"></i>`).join('')}</div><button class="icon-btn" data-a="pExit" aria-label="Salir">✕</button></div>`;
   if (P.ph === 'ready') {
     el.innerHTML = `<div class="in">${top}<div class="center"><span class="pill">${secName(st.it.k)}${P.mode === 'min' ? ' · mini-misión' : ''}</span></div>
-    <div class="exhero">${e.emo}</div><div class="center"><h1 class="h-big" style="font-size:1.9rem;margin-bottom:10px">${e.n}</h1>${stepDots(st)}</div>
+    ${eMedia(e)}<div class="center"><h1 class="h-big" style="font-size:1.9rem;margin-bottom:10px">${e.n}</h1>${stepDots(st)}</div>
     <div class="bigtarget">${time ? (st.it.v >= 90 ? fmtT(st.it.v) : st.it.v + ' s') : st.it.v + ' <span class="mut" style="font-size:1.1rem;font-family:var(--fb)">repeticiones</span>'}</div>
     <div class="tipbox">${e.tip}</div><div style="flex:1"></div>
     ${time ? `<button class="btn block pulse" data-a="pGo">▶ ¡Empezar!</button>` : `<button class="btn block pulse" data-a="pSet">✓ ¡Serie hecha!</button>`}
     <div class="row" style="gap:10px"><button class="btn ghost sm grow" data-a="pSwap">⇄ Cambiar</button><button class="btn ghost sm grow" data-a="pSkip">⏭ Saltar</button></div></div>`;
   } else if (P.ph === 'work') {
-    el.innerHTML = `<div class="in">${top}<div class="center"><span class="pill">${secName(st.it.k)}</span></div><div class="exhero" style="width:96px;height:96px;font-size:3.2rem">${e.emo}</div><div class="center"><h1 class="h-mid">${e.n}</h1></div>
+    el.innerHTML = `<div class="in">${top}<div class="center"><span class="pill">${secName(st.it.k)}</span></div>${eMedia(e,'sm')}<div class="center"><h1 class="h-mid">${e.n}</h1></div>
     ${ringHTML(0, fmtT(st.it.v), 'serie ' + st.s + ' de ' + st.it.sets)}<div class="tipbox sm">${e.tip}</div><div style="flex:1"></div>
     <div class="row" style="gap:10px"><button class="btn ghost grow" data-a="pPause" id="pPauseB">⏸ Pausa</button><button class="btn grow" data-a="pEndNow">✓ Terminé</button></div></div>`;
   } else if (P.ph === 'rest') {
     const ne = EX[nxt.it.ex];
     el.innerHTML = `<div class="in">${top}<div class="center"><span class="pill">😮‍💨 Descanso</span></div>${ringHTML(0, fmtT(P.rest), 'respira hondo')}
-    <div class="card center"><div class="eyebrow" style="margin-bottom:6px">Sigue</div><div style="font-size:2.2rem">${ne.emo}</div><b>${ne.n}</b><div class="mut sm">${nxt.it.k === 'w' || nxt.it.k === 'c' ? '' : 'Serie ' + nxt.s + ' de ' + nxt.it.sets + ' · '}${ne.kind === 'time' ? nxt.it.v + ' s' : nxt.it.v + ' reps'}</div></div><div style="flex:1"></div>
+    <div class="card center"><div class="eyebrow" style="margin-bottom:6px">Sigue</div>${eMedia(ne,'sm')}<b>${ne.n}</b><div class="mut sm">${nxt.it.k === 'w' || nxt.it.k === 'c' ? '' : 'Serie ' + nxt.s + ' de ' + nxt.it.sets + ' · '}${ne.kind === 'time' ? nxt.it.v + ' s' : nxt.it.v + ' reps'}</div></div><div style="flex:1"></div>
     <div class="row" style="gap:10px"><button class="btn ghost grow" data-a="pPlus">＋15 s</button><button class="btn grow" data-a="pSkipRest">Saltar descanso ⏭</button></div></div>`;
   }
   el.scrollTop = 0;
@@ -449,7 +452,7 @@ ACT.pSkipRest = () => { cdStop(); nextStep(); };
 ACT.pSkip = () => { cdStop(); const it = P.steps[P.i].it; while (P.steps[P.i] && P.steps[P.i].it === it) P.i++; P.ph = 'ready'; P.i >= P.steps.length ? finishWorkout() : renderP(); };
 ACT.pSwap = () => {
   const st = P.steps[P.i], tmp = { items: P.items }, idx = st.i, opts = swapOptions(tmp, idx);
-  sheet(`<h2 class="h-mid" style="margin-bottom:10px">Cambiar por…</h2><div class="stack" style="gap:8px">${opts.length ? opts.map(e => `<button class="exrow" data-a="pSwapOK" data-id="${e.id}"><span class="e">${e.emo}</span><span><div class="n">${e.n}</div><div class="s">${e.tip.slice(0, 55)}…</div></span></button>`).join('') : '<p class="mut">No hay alternativas con tu equipo.</p>'}</div>`);
+  sheet(`<h2 class="h-mid" style="margin-bottom:10px">Cambiar por…</h2><div class="stack" style="gap:8px">${opts.length ? opts.map(e => `<button class="exrow" data-a="pSwapOK" data-id="${e.id}">${eIcon(e)}<span><div class="n">${e.n}</div><div class="s">${e.tip.slice(0, 55)}…</div></span></button>`).join('') : '<p class="mut">No hay alternativas con tu equipo.</p>'}</div>`);
 };
 ACT.pSwapOK = d => { const st = P.steps[P.i], e = EX[d.id]; P.steps.forEach(s => { if (s.it === st.it) { } }); st.it.ex = e.id; st.it.v = defVal(e, S.p); closeSheet(); renderP(); };
 function afterSet() {

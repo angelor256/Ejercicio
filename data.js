@@ -66,7 +66,7 @@ E('triext', 'Extensión de tríceps', 'brazos', 'db', 1, 'reps', 12, '🔱', 'Ma
 E('prensa', 'Prensa de piernas', 'piernas', 'gym', 1, 'reps', 12, '🦿', 'Pies al ancho de hombros en la plataforma. Baja controlado y empuja sin bloquear rodillas.');
 E('extpierna', 'Extensión de piernas', 'piernas', 'gym', 1, 'reps', 12, '🦵', 'Sentado en la máquina, estira las piernas y baja despacio.');
 E('curlfem', 'Curl femoral', 'piernas', 'gym', 1, 'reps', 12, '🍗', 'Dobla las rodillas llevando los talones hacia los glúteos de forma controlada.');
-E('hipbarra', 'Hip thrust en máquina', 'gluteos', 'gym', 2, 'reps', 10, '🚀', 'Espalda en el banco, empuja la cadera arriba y aprieta glúteos 1 segundo.');
+E('hipbarra', 'Hip thrust con barra', 'gluteos', 'gym', 2, 'reps', 10, '🚀', 'Espalda en el banco, empuja la cadera arriba y aprieta glúteos 1 segundo.');
 E('abductor', 'Abductores en máquina', 'gluteos', 'gym', 1, 'reps', 15, '🦋', 'Abre las piernas contra la resistencia y vuelve lento.');
 E('pressmaq', 'Press de pecho en máquina', 'pecho', 'gym', 1, 'reps', 12, '🏗️', 'Espalda pegada al respaldo, empuja las asas al frente sin bloquear los codos.');
 E('jalon', 'Jalón al pecho', 'espalda', 'gym', 1, 'reps', 12, '🪂', 'Jala la barra hasta la clavícula llevando los codos hacia abajo y atrás.');
@@ -76,6 +76,52 @@ E('triceppolea', 'Tríceps en polea', 'brazos', 'gym', 1, 'reps', 12, '🪢', 'C
 E('caminadora', 'Caminadora inclinada', 'cardio', 'gym', 0, 'time', 300, '🏃', 'Sube la inclinación a 6–10% y camina a paso firme. Respira por la nariz si puedes.', 'f');
 E('bici', 'Bicicleta estática', 'cardio', 'gym', 0, 'time', 300, '🚴', 'Pedalea a un ritmo en el que puedas hablar. Sube resistencia cada minuto.', 'f');
 E('eliptica', 'Elíptica', 'cardio', 'gym', 0, 'time', 300, '🌀', 'Movimiento fluido con brazos y piernas, sin encorvarte.', 'f');
+
+/* --- más gimnasio (barras, máquinas, poleas, Smith) --- */
+E('hack', 'Sentadilla hack en máquina', 'piernas', 'gym', 1, 'reps', 10, '🛷', 'Espalda pegada al respaldo, baja controlado hasta que los muslos queden paralelos y empuja con todo el pie.');
+E('smithsq', 'Sentadilla en Smith', 'piernas', 'gym', 1, 'reps', 10, '🏗️', 'Pies un poco adelantados bajo la barra. Baja con el pecho arriba y sube empujando el suelo.');
+E('sentbarra', 'Sentadilla con barra', 'piernas', 'gym', 2, 'reps', 8, '🏋️‍♀️', 'Barra sobre la parte alta de la espalda, core firme. Baja hasta que los muslos queden paralelos y sube explosivo.');
+E('curlfem2', 'Curl femoral sentado', 'piernas', 'gym', 1, 'reps', 12, '🪑', 'Ajusta el respaldo y baja el rodillo con los talones, sin despegar la cadera del asiento.');
+E('gemelos', 'Elevación de gemelos de pie', 'piernas', 'gym', 1, 'reps', 15, '🦶', 'Hombros bajo las almohadillas. Sube a puntas lo más alto que puedas y baja estirando bien.');
+E('zancbarra', 'Zancadas caminando con barra', 'piernas', 'gym', 2, 'reps', 10, '🚶‍♂️', 'Barra en la espalda alta, pasos largos alternando. Rodilla de atrás casi al suelo en cada paso.');
+E('rdlbarra', 'Peso muerto rumano con barra', 'gluteos', 'gym', 2, 'reps', 10, '🌲', 'Barra pegada a las piernas, cadera atrás con la espalda plana. Siente el estiramiento atrás del muslo y sube apretando glúteos.');
+E('pesomuerto', 'Peso muerto con barra', 'gluteos', 'gym', 3, 'reps', 6, '⚰️', 'Barra sobre el medio del pie, espalda neutra. Empuja el suelo y estira la cadera al subir. Técnica antes que peso.');
+E('cabledl', 'Peso muerto en polea', 'gluteos', 'gym', 1, 'reps', 12, '🪢', 'Con la polea baja entre las piernas, lleva la cadera atrás y vuelve apretando glúteos.');
+E('hiperext', 'Hiperextensiones', 'gluteos', 'gym', 1, 'reps', 12, '🛟', 'Cadera apoyada en el banco, baja el torso con la espalda recta y sube apretando glúteos sin arquear de más.');
+E('pressbanca', 'Press de banca con barra', 'pecho', 'gym', 2, 'reps', 8, '🏋️', 'Omóplatos juntos, pies firmes. Baja la barra al pecho con control y empuja hacia arriba.');
+E('pressinc', 'Press inclinado con mancuernas', 'pecho', 'db', 1, 'reps', 10, '📐', 'En banco inclinado, empuja las mancuernas arriba juntándolas un poco y baja hasta sentir el pecho.');
+E('pressbancadb', 'Press de banca con mancuernas', 'pecho', 'db', 1, 'reps', 10, '🛋️', 'Acostado en el banco, baja las mancuernas a los lados del pecho y empuja juntándolas arriba.');
+E('peck', 'Aperturas en máquina (peck deck)', 'pecho', 'gym', 1, 'reps', 12, '🦋', 'Codos a la altura del pecho, junta los brazos al frente apretando el pecho y vuelve lento.');
+E('cruce', 'Cruce de poleas', 'pecho', 'gym', 2, 'reps', 12, '🦅', 'Poleas altas, un pie adelante. Lleva las manos al centro frente a ti como un abrazo y vuelve controlado.');
+E('smithbanca', 'Press de pecho en Smith', 'pecho', 'gym', 1, 'reps', 10, '🛡️', 'Banco plano bajo la barra guiada. Baja al pecho y empuja sin bloquear los codos.');
+E('pressincmaq', 'Press inclinado en máquina', 'pecho', 'gym', 1, 'reps', 10, '📈', 'Espalda pegada al respaldo, empuja las asas hacia arriba y adelante sin encoger los hombros.');
+E('remopolea', 'Remo en polea baja', 'espalda', 'gym', 1, 'reps', 12, '🚣‍♀️', 'Sentado con el pecho erguido, jala el agarre hacia el abdomen juntando los omóplatos.');
+E('jalonest', 'Jalón agarre cerrado', 'espalda', 'gym', 1, 'reps', 12, '🪂', 'Agarre estrecho, jala hacia el pecho alto sacando el pecho. Sube controlado.');
+E('remobarra', 'Remo con barra', 'espalda', 'gym', 2, 'reps', 8, '🚣', 'Torso inclinado casi paralelo, espalda recta. Jala la barra al abdomen y baja lento.');
+E('remot', 'Remo en T', 'espalda', 'gym', 2, 'reps', 10, '🔱', 'Pecho al frente, jala el mango hacia el abdomen y aprieta la espalda arriba.');
+E('pullover', 'Jalón con brazos rectos', 'espalda', 'gym', 1, 'reps', 12, '🪃', 'En polea alta, con los brazos casi rectos baja la barra hasta los muslos sintiendo los dorsales.');
+E('remoalto', 'Remo alto en máquina', 'espalda', 'gym', 1, 'reps', 12, '🛶', 'Pecho apoyado, jala las asas hacia ti con los codos pegados al cuerpo.');
+E('facepull', 'Face pull', 'hombros', 'gym', 1, 'reps', 15, '🎯', 'Polea alta con cuerda. Jala hacia la cara abriendo los codos. Excelente para hombros y postura.');
+E('laterpolea', 'Elevación lateral en polea', 'hombros', 'gym', 1, 'reps', 12, '🕊️', 'Polea baja, sube el brazo al costado hasta la altura del hombro sin balanceo.');
+E('pajaromaq', 'Pájaros en máquina', 'hombros', 'gym', 1, 'reps', 12, '🐦', 'Pecho contra el respaldo, abre los brazos hacia atrás apretando la parte trasera del hombro.');
+E('pressmilitar', 'Press militar con barra', 'hombros', 'gym', 2, 'reps', 8, '🎖️', 'De pie, glúteos y abdomen firmes. Empuja la barra sobre la cabeza sin arquear la espalda.');
+E('presssmithh', 'Press de hombros en Smith', 'hombros', 'gym', 1, 'reps', 10, '🗼', 'Sentado bajo la barra guiada, empuja hacia arriba y baja hasta la altura de la barbilla.');
+E('frontal', 'Elevación frontal con mancuerna', 'hombros', 'db', 1, 'reps', 12, '🙋', 'Sube las mancuernas al frente hasta la altura de los hombros, lento, sin balancear el cuerpo.');
+E('pajarodb', 'Pájaros con mancuernas', 'hombros', 'db', 1, 'reps', 12, '🪽', 'Torso inclinado, abre los brazos a los lados apretando los omóplatos.');
+E('curlpolea', 'Curl de bíceps en polea', 'brazos', 'gym', 1, 'reps', 12, '💪', 'Codos pegados, sube la barra con la polea baja. La tensión es constante.');
+E('predicador', 'Curl predicador en máquina', 'brazos', 'gym', 1, 'reps', 10, '🙏', 'Brazos apoyados en el cojín, sube sin despegar los codos y baja despacio.');
+E('curlmart', 'Curl martillo', 'brazos', 'db', 1, 'reps', 12, '🔨', 'Palmas mirándose, sube las mancuernas sin mover los codos.');
+E('curlbarra', 'Curl con barra', 'brazos', 'gym', 1, 'reps', 10, '🏋️', 'De pie, codos pegados, sube la barra hasta el pecho y baja controlado.');
+E('fondosmaq', 'Fondos en máquina', 'brazos', 'gym', 1, 'reps', 10, '⬇️', 'Empuja las asas hacia abajo hasta estirar los codos y vuelve despacio. Trabaja tríceps.');
+E('cuerdatri', 'Tríceps con cuerda', 'brazos', 'gym', 1, 'reps', 12, '🪢', 'Codos pegados, empuja la cuerda hacia abajo abriendo las manos al final.');
+E('tricmaq', 'Extensión de tríceps en máquina', 'brazos', 'gym', 1, 'reps', 12, '🔧', 'Estira los brazos contra la resistencia sin mover los hombros.');
+E('crunchpolea', 'Crunch en polea', 'core', 'gym', 1, 'reps', 15, '🍫', 'De rodillas frente a la polea, redondea el torso llevando los codos hacia los muslos.');
+E('crunchmaq', 'Crunch en máquina', 'core', 'gym', 1, 'reps', 15, '⚙️', 'Flexiona el tronco contra la resistencia apretando el abdomen y vuelve lento.');
+E('pallof', 'Press Pallof', 'core', 'gym', 1, 'reps', 12, '🧭', 'De lado a la polea, empuja el agarre al frente y no dejes que te gire. Core de acero.');
+E('elevpiernas', 'Elevación de rodillas en paralelas', 'core', 'gym', 2, 'reps', 10, '🦵', 'Apoyado en los antebrazos, sube las rodillas al pecho sin balancearte.');
+E('remoerg', 'Remo ergómetro', 'cardio', 'gym', 1, 'time', 300, '🚣', 'Empuja con las piernas primero, luego tronco y brazos. Cardio de cuerpo completo.', 'f');
+E('escalera', 'Escaladora (stairmaster)', 'cardio', 'gym', 1, 'time', 300, '🪜', 'Sube a ritmo constante sin apoyarte en las barras. Quema muchísimo y tonifica glúteos.', 'f');
+E('trotar', 'Trote en caminadora', 'cardio', 'gym', 2, 'time', 240, '🏃‍♀️', 'Trote suave en el que puedas hablar. Alterna 1 min rápido y 1 min suave.', 'f');
 
 /* ============ Plantillas de día ============ */
 const DAYTPL = {
