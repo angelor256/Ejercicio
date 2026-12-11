@@ -19,13 +19,15 @@ const pick = (a: string[]) => a[Math.floor(Math.random() * a.length)];
 const pad = (n: number) => String(n).padStart(2, "0");
 
 async function vapid() {
-  const { data } = await sb.from("chispa_vapid").select("pub,priv").eq("id", 1).maybeSingle();
-  if (data) return data;
+  const r1 = await sb.from("chispa_vapid").select("pub,priv").eq("id", 1).maybeSingle();
+  if (r1.error) throw new Error("Falta ejecutar supabase/push.sql (tabla chispa_vapid): " + r1.error.message);
+  if (r1.data) return r1.data;
   const k = webpush.generateVAPIDKeys();
-  const row = { id: 1, pub: k.publicKey, priv: k.privateKey };
-  await sb.from("chispa_vapid").upsert(row, { onConflict: "id", ignoreDuplicates: true });
-  const { data: again } = await sb.from("chispa_vapid").select("pub,priv").eq("id", 1).single();
-  return again!;
+  const ins = await sb.from("chispa_vapid").upsert({ id: 1, pub: k.publicKey, priv: k.privateKey }, { onConflict: "id", ignoreDuplicates: true });
+  if (ins.error) throw new Error("No pude guardar las llaves: " + ins.error.message);
+  const r2 = await sb.from("chispa_vapid").select("pub,priv").eq("id", 1).single();
+  if (r2.error) throw new Error(r2.error.message);
+  return r2.data;
 }
 
 // hora local del usuario
