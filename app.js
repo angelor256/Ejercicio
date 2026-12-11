@@ -53,8 +53,7 @@ function vHome() {
   return `<div class="stack">
   <div class="row between"><div><div class="eyebrow">${gr}</div><h1 class="h-big">${esc(p.name)} <span style="font-size:1.6rem">👋</span></h1></div>
     <div class="row" style="gap:8px"><span class="pill" title="Racha">🔥 ${st.n}</span><span class="pill" title="Nivel">⭐ ${li.n}</span></div></div>
-  <div class="hero"><div class="heroBox" id="heroBox" data-a="heroPose">${mascot(stageOf(li.n), moodNow(), 168)}</div>
-    <div class="bubble" style="margin-top:10px;max-width:92%" >${says()}</div></div>
+  <div class="card" style="display:flex;gap:12px;align-items:center;padding:14px 16px"><span style="font-size:1.6rem">💬</span><div class="sm" style="line-height:1.4"><b>Chispa dice:</b> ${says()}</div></div>
   <div class="lvl"><div class="row between sm"><b>Nivel ${li.n} · ${lvlTitle(li.n)}</b><span class="mut">${li.cur}/${li.need} XP</span></div><div class="bar"><b style="width:${li.pct}%"></b></div></div>
   ${mission}
   <div class="card"><div class="row between" style="margin-bottom:12px"><b>Tu semana</b><span class="pill">${w.sessions}/${Math.max(1, Math.min(S.plan.length, p.days))} misiones</span></div>${weekDotsHTML()}</div>
@@ -67,9 +66,6 @@ function vHome() {
   </div>`;
 }
 ACT.tab = d => go(d.t);
-function heroSwap() { const h = $('#heroBox'); if (!h || !S) return; const li = levelInfo(S.xp); h.innerHTML = mascot(stageOf(li.n), moodNow(), 168, randPose(moodNow())); }
-ACT.heroPose = () => { heroSwap(); sfx('tick'); };
-setInterval(() => { if (UI.tab === 'home' && !UI.ob && !P && !M && !document.hidden && !$('#sheetRoot').firstChild) heroSwap(); }, 6000);
 ACT.quest = d => {
   const t = dstr(), i = +d.i, all = QUESTS.m.concat(QUESTS.h, QUESTS.f), q = all[i];
   (S.qdone[t] ||= []); if (S.qdone[t].includes(i)) return;
@@ -301,8 +297,9 @@ function render() {
   document.body.dataset.theme = S.theme;
   $('#view').innerHTML = VIEWS[UI.tab]();
   $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === UI.tab));
+  buddyRefresh();
 }
-function go(t) { UI.tab = t; const v = $('#view'); v.style.animation = 'none'; void v.offsetWidth; v.style.animation = ''; render(); scrollTo({ top: 0 }); }
+function go(t) { if (t !== UI.tab) buddyTab(t); UI.tab = t; const v = $('#view'); v.style.animation = 'none'; void v.offsetWidth; v.style.animation = ''; render(); scrollTo({ top: 0 }); }
 
 /* ============ ONBOARDING ============ */
 let OB = null;
@@ -388,7 +385,7 @@ function finishOB() {
   $('#ob').innerHTML = `<div class="in center"><div class="hero">${mascot(2, 'excited', 140)}</div><div><h1 class="h-big" style="font-size:1.9rem">¡Tu rutina está <em class="fx">lista</em>!</h1><p class="mut sm" style="margin-top:6px">Puedes cambiar lo que quieras desde la pestaña “Rutina”.</p></div><div class="stack" style="gap:8px;text-align:left">${preview}</div><div style="flex:1"></div><button class="btn block pulse" data-a="obDone">¡Vamos! 🔥</button></div>`;
   confetti(100); sfx('win');
 }
-ACT.obDone = () => { $('#ob').classList.add('hide'); $('#app').classList.remove('hide'); document.body.dataset.theme = S.theme; render(); scrollTo(0, 0); initReminders(); };
+ACT.obDone = () => { $('#ob').classList.add('hide'); $('#app').classList.remove('hide'); document.body.dataset.theme = S.theme; render(); scrollTo(0, 0); initReminders(); buddyInit(); };
 
 /* ============ REPRODUCTOR DE ENTRENAMIENTO ============ */
 let P = null, CD = null, wake = null;
@@ -568,6 +565,83 @@ function checkReminders(catchup) {
 let remIv = null;
 function initReminders() { clearInterval(remIv); setTimeout(() => checkReminders(true), 1500); remIv = setInterval(() => checkReminders(false), 30000); }
 
+/* ============ el compa que anda suelto por la pantalla ============ */
+const BD = { x: 30, dir: 1, st: 'walk', pose: '', target: 200, until: 0, run: false, want: null, quipAt: 0, idleAt: Date.now(), on: false, taps: 0, bubOff: 0, t: 0 };
+const J_ALL = ['Mi dieta: 90% memes, 10% proteína 🍗', 'Dicen que no hay piernas débiles, solo días de pierna pendientes 🦵', 'Hago cardio huyendo de mis responsabilidades 🏃', 'Las hormigas cargan decenas de veces su peso. Yo cargo mi ego 🐜', 'Pssst… el sofá te está hablando. ¡No le hagas caso! 🛋️', 'Hoy sí, mañana también… pero primero hoy 😎', 'Mi superpoder: pedirte 10 sentadillas más 😈', '¿Eso es una rutina o una siesta con ganas? 😴', 'Si me ves caminar así es que estoy calentando. O perdido 🧭', '¿Sabías que reír cuenta como abdominales? …no, mentira. Pero ríete igual 😂', 'Estoy al 3% de carga de bíceps… cargando 🔋'];
+const J_S1 = ['Estoy flaquito, pero mi ego pesa 80 kilos 😤', 'Mis brazos son dos fideos con aspiraciones 🍜', 'Un día me verás levantando el sofá. Un día…'];
+const J_S4 = ['¿Sentiste eso? Fue mi bíceps saludándote 💪', 'Ya no entro por las puertas de lado 😎', 'Mis abdominales tienen más gente que mi agenda 🍫'];
+const J_TAP = ['¡Ay! Eso fue mi costilla 😂', '¡No me hagas cosquillas! 🤣', 'Cuidado, soy frágil… todavía 🥲', '¿Otra vez? Cobro por toque 💸', '¡Mira, un mortal hacia atrás! Ta-dá 🤸', 'Eso fue un toque o un saludo? Igual te quiero 🫶'];
+const TAB_Q = { home: '¡Casa dulce casa! 🏠', plan: 'Aquí editas la rutina. Quita lo que odies 😈', retos: '¡A girar la ruleta! 🎡', progreso: 'La báscula miente… ¡un poquito! ⚖️', yo: 'Aquí ajustas todo. Menos mi sentido del humor 😎' };
+function bJoke() {
+  const st = stageOf(levelInfo(S.xp).n), p = [...J_ALL]; if (st === 1) p.push(...J_S1, ...J_S1); if (st >= 4) p.push(...J_S4, ...J_S4);
+  if (!doneToday() && todayDay()) p.push('Psst… tu misión de hoy sigue esperando 👀', 'Entrena hoy y mañana te cuento un chiste peor 🤡', '¿Y el entreno de hoy? No me hagas bailar otra vez 🕺');
+  if (doneToday()) p.push('¡Hoy ya cumpliste! Yo vengo a presumir por ti 🏆');
+  if (moodNow() === 'sleepy') p.push('Casi me duermo esperándote 😴', '¡Volviste! Yo ya estaba hablando solo 🗣️');
+  if ((S.water[dstr()] || 0) < 3 && new Date().getHours() >= 12) p.push('Oye… ¿y ese vaso de agua? 💧');
+  return sample(p);
+}
+function bPose(pose) {
+  if (!S) return; BD.pose = pose;
+  const li = levelInfo(S.xp), m = pose === 'droop' ? 'sleepy' : (['flex', 'cheer', 'jump'].includes(pose) ? 'excited' : 'happy');
+  const bi = $('#bi'); if (!bi) return; bi.innerHTML = mascot(stageOf(li.n), m, 104, pose); bi.classList.toggle('walk', pose === 'walk');
+}
+function bSay(t, ms = 4300) {
+  const b = $('#bb'); if (!b) return; b.textContent = t; b.classList.remove('hide'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+  BD.quipAt = Date.now(); clearTimeout(BD.bt); BD.bt = setTimeout(() => b.classList.add('hide'), ms);
+}
+const bRange = () => Math.max(0, innerWidth - 104);
+function bGo(x, run = false) { BD.target = clamp(x, 0, bRange()); BD.run = run; BD.st = 'walk'; if (BD.pose !== 'walk') bPose('walk'); }
+function bFx(cls, ms) { const w = $('#bw'); if (!w) return; w.classList.remove('flip', 'trip'); void w.offsetWidth; w.classList.add(cls); setTimeout(() => w.classList.remove(cls), ms); }
+function bArrive(now) {
+  BD.st = 'pose'; const pose = BD.want || sample(POSES.happy); bPose(pose);
+  BD.until = now + 2800 + Math.random() * 2600;
+  if (BD.want && BD.wantQ) bSay(BD.wantQ); else if (now - BD.quipAt > 9000 && Math.random() < .55) bSay(bJoke());
+  BD.want = BD.wantQ = null;
+}
+function bNext(now) {
+  const idle = now - BD.idleAt > 50000, r = Math.random();
+  if (idle && r < .6) { BD.st = 'pose'; bPose('droop'); BD.until = now + 9000 + Math.random() * 5000; bSay('Zzz… zzz… 💤', 3000); BD.slept = true; return; }
+  if (BD.slept) { BD.slept = false; bSay('¡No dormía! Estaba… meditando 🧘'); BD.st = 'pose'; bPose('cheer'); BD.until = now + 3000; return; }
+  if (r < .55) { BD.want = null; let x; do { x = Math.random() * bRange(); } while (Math.abs(x - BD.x) < 110 && bRange() > 260); bGo(x, Math.random() < .15); }
+  else if (r < .8) { BD.st = 'pose'; bPose(sample(POSES.happy)); BD.until = now + 2500 + Math.random() * 2500; if (now - BD.quipAt > 9000 && Math.random() < .5) bSay(bJoke()); }
+  else if (r < .9) { BD.st = 'pose'; bFx('trip', 2200); BD.until = now + 2600; bSay('¡Estoy bien! Lo hice a propósito 😅'); }
+  else { BD.st = 'pose'; bPose('jump'); BD.until = now + 2600; if (now - BD.quipAt > 9000) bSay(bJoke()); }
+}
+function bLoop(t) {
+  requestAnimationFrame(bLoop); const dt = Math.min(.05, (t - BD.t) / 1000 || 0); BD.t = t;
+  const el = $('#buddy'); if (!el) return;
+  const vis = S && !UI.ob && ['#player', '#editor', '#ob'].every(s => $(s).classList.contains('hide'));
+  el.classList.toggle('hide', !vis); if (!vis || document.hidden) return;
+  const now = Date.now();
+  if (BD.st === 'walk') { const dx = BD.target - BD.x; if (Math.abs(dx) < 4) bArrive(now); else { BD.dir = dx > 0 ? 1 : -1; BD.x += BD.dir * Math.min(Math.abs(dx), (BD.run ? 150 : 52) * dt); } }
+  else if (now > BD.until) bNext(now);
+  BD.x = clamp(BD.x, 0, bRange());
+  el.style.transform = `translateX(${BD.x.toFixed(1)}px)`; $('#bi').style.transform = `scaleX(${BD.dir})`;
+  const bb = $('#bb'); if (!bb.classList.contains('hide')) { const c = BD.x + 52, off = clamp(c, 100, innerWidth - 100) - c; bb.style.transform = `translateX(calc(-50% + ${off}px))`; }
+}
+ACT.buddyTap = () => {
+  BD.taps++; BD.idleAt = Date.now(); BD.slept = false; BD.st = 'pose'; BD.until = Date.now() + 2400; bPose(sample(['cheer', 'flex', 'jump']));
+  bFx('flip', 850); bSay(BD.taps % 7 === 0 ? `¡${BD.taps} toques! ¿Eres mi fan número uno? 🥹` : sample(J_TAP)); sfx('tick');
+};
+function buddyTab(t) {
+  if (!BD.on) return; const b = $(`nav [data-t=${t}]`); if (!b) return; const r = b.getBoundingClientRect();
+  BD.want = 'wave'; BD.wantQ = TAB_Q[t]; bGo(r.left + r.width / 2 - 52, true);
+}
+function buddyCheer() { if (!BD.on) return; BD.st = 'react'; BD.until = Date.now() + 3200; bPose(sample(['jump', 'cheer', 'flex'])); bSay(sample(['¡SIIIII! 🎉', '¡Esoooo! ¡Eres una máquina! 🔥', '¡Mira esos puntos! 🤩'])); }
+function buddyRefresh() { if (BD.on && BD.pose) bPose(BD.pose); }
+function buddyInit() {
+  if (BD.on || !S) return; BD.on = true;
+  const d = document.createElement('div'); d.id = 'buddy'; d.innerHTML = '<div class="bb hide" id="bb"></div><div class="bw" id="bw"><div class="bi" id="bi" data-a="buddyTap"></div></div>'; document.body.appendChild(d);
+  BD.x = innerWidth * .25; bPose('wave'); BD.st = 'pose'; BD.until = Date.now() + 1500;
+  setTimeout(() => bSay(`¡Ey ${S.p.name}! Yo me encargo de que no te aburras 😎`), 800);
+  requestAnimationFrame(bLoop);
+}
+document.addEventListener('pointerdown', () => { BD.idleAt = Date.now(); });
+document.addEventListener('click', e => {
+  if (!BD.on || e.target.closest('[data-a],button,input,select,textarea,label,a,nav,.sheet,.scrim,.modal,.full,#buddy')) return;
+  BD.want = null; BD.slept = false; bGo(e.clientX - 52, true); if (Date.now() - BD.quipAt > 6000) bSay(sample(['¡Voy volando! 💨', '¡Ya llegué! ¿Me extrañaste? 😏', '¡Allá voy, jefe! 🫡']));
+});
+
 /* ============ arranque ============ */
 document.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el) return; const f = ACT[el.dataset.a]; if (f) { e.preventDefault(); f(el.dataset, el, e); } });
 document.addEventListener('change', e => { const el = e.target.closest('[data-c]'); if (el && CHG[el.dataset.c]) CHG[el.dataset.c](el.dataset, el, e); });
@@ -576,7 +650,7 @@ function boot() {
   load(); closeSheet();
   ['#player', '#editor'].forEach(s => $(s).classList.add('hide'));
   if (!S) { startOB(false); return; }
-  UI.ob = false; $('#ob').classList.add('hide'); $('#app').classList.remove('hide'); render(); initReminders();
+  UI.ob = false; $('#ob').classList.add('hide'); $('#app').classList.remove('hide'); render(); initReminders(); buddyInit();
 }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && S && !UI.ob) { checkReminders(true); if (!P && !M) render(); } });

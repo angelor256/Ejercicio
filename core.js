@@ -255,6 +255,7 @@ function toast(m) { const t = document.createElement('div'); t.className = 'toas
 function xpPop(n) { const e = document.createElement('div'); e.className = 'xp-pop'; e.textContent = `+${n} XP`; e.style.left = '50%'; e.style.top = '38%'; document.body.appendChild(e); setTimeout(() => e.remove(), 1700); }
 let confettiRun = false, parts = [];
 function confetti(n = 120) {
+  if (typeof buddyCheer === 'function') buddyCheer();
   const c = $('#confetti'), x = c.getContext('2d');
   c.width = innerWidth * devicePixelRatio; c.height = innerHeight * devicePixelRatio;
   const cs = getComputedStyle(document.body), cols = ['--a1', '--a2', '--a3'].map(v => cs.getPropertyValue(v).trim() || '#ffb547').concat(['#fff']);
@@ -296,6 +297,7 @@ function mascot(stage = 1, mood = 'happy', size = 170, pose) {
   else if (pose === 'hip') arms = hipArm(-1, L) + hipArm(1, R);
   else if (pose === 'cheer' || pose === 'jump') arms = upArm(-1, L) + upArm(1, R);
   else if (pose === 'guard') arms = guardArm(-1, L) + guardArm(1, R);
+  else if (pose === 'walk') arms = `<g class="swing b" style="transform-origin:${L}px 97px">${limb(`M${L} 97L${L - 3} 128L${L - 2} 156`, aT)}${glove(L - 2, 158)}</g><g class="swing a" style="transform-origin:${R}px 97px">${limb(`M${R} 97L${R + 3} 128L${R + 2} 156`, aT)}${glove(R + 2, 158)}</g>`;
   else if (pose === 'cross') arms = limb(`M${R} 97L${R + 2} 122L${cx - 11} 124`, aT) + glove(cx - 11, 124) + limb(`M${L} 97L${L - 2} 120L${cx + 11} 116`, aT) + glove(cx + 11, 116);
   else arms = hipArm(-1, L) + `<g class="wave" style="transform-origin:${R}px 97px">${limb(`M${R} 97L${R + 17} 100L${R + 21} 70`, aT)}<circle cx="${R + 9}" cy="97" r="${bul * .9}" fill="var(--a1)"/>${glove(R + 21, 66)}</g>`;
   /* torso */
@@ -310,9 +312,9 @@ function mascot(stage = 1, mood = 'happy', size = 170, pose) {
   torso += `<rect x="${cx - ww - 1}" y="${yW}" width="${ww * 2 + 2}" height="8" rx="3" fill="#140828"/>` + (s >= 3 ? `<rect x="${cx - 5}" y="${yW + 1}" width="10" height="6" rx="2" fill="${s >= 5 ? '#ffd34d' : 'var(--a2)'}"/>` : '');
   /* piernas */
   const leg = d => { const x0 = cx + d * ww * .5, xk = cx + d * (ww * .6 + 3), xf = cx + d * (ww * .7 + 3);
-    return limb(`M${x0} 158L${xk} 196L${xf} 222`, lT) + `<circle cx="${(x0 + xk) / 2}" cy="177" r="${lT * .6 + i * .6}" fill="var(--a1)"/><circle cx="${xk}" cy="196" r="${lT * .58}" fill="var(--a1)"/>`
+    return `<g class="legw ${d < 0 ? 'a' : 'b'}" style="transform-origin:${x0}px 158px">` + limb(`M${x0} 158L${xk} 196L${xf} 222`, lT) + `<circle cx="${(x0 + xk) / 2}" cy="177" r="${lT * .6 + i * .6}" fill="var(--a1)"/><circle cx="${xk}" cy="196" r="${lT * .58}" fill="var(--a1)"/>`
       + (s >= 3 ? `<circle cx="${xf + d * 2}" cy="209" r="${lT * .5 + i * .3}" fill="var(--a1)"/>` : '')
-      + `<rect x="${xf - lT * .75}" y="214" width="${lT * 1.5}" height="17" rx="4" fill="#140828"/><rect x="${xf - lT * .75}" y="218" width="${lT * 1.5}" height="3" fill="var(--a2)"/><ellipse cx="${xf + d * 4}" cy="235" rx="${lT * .85 + 7}" ry="6.5" fill="#140828"/>`; };
+      + `<rect x="${xf - lT * .75}" y="214" width="${lT * 1.5}" height="17" rx="4" fill="#140828"/><rect x="${xf - lT * .75}" y="218" width="${lT * 1.5}" height="3" fill="var(--a2)"/><ellipse cx="${xf + d * 4}" cy="235" rx="${lT * .85 + 7}" ry="6.5" fill="#140828"/></g>`; };
   /* cabeza */
   const lens = ex ? ['M74 47Q91 39 99 56Q90 67 76 59Z', 'M126 47Q109 39 101 56Q110 67 124 59Z'] : sl ? ['M78 55Q90 51 98 57L98 59Q90 63 79 59Z', 'M122 55Q110 51 102 57L102 59Q110 63 121 59Z'] : ['M77 50Q90 43 98 55Q91 64 79 58Z', 'M123 50Q110 43 102 55Q109 64 121 58Z'];
   const eyeFill = s >= 5 ? 'var(--a2)' : '#fff';
@@ -327,7 +329,7 @@ function mascot(stage = 1, mood = 'happy', size = 170, pose) {
   if (s >= 5) front += star(176, 50, 9, 'var(--a2)') + star(30, 150, 7, 'var(--a2)');
   const sweat = s === 1 && !sl ? '<path d="M128 38q5 8 0 12q-5-4 0-12z" fill="#8fe3ff"/>' : '';
   const zz = sl ? '<text x="132" y="34" font-size="22" fill="#fff" opacity=".85" font-family="serif" font-style="italic">z</text><text x="148" y="16" font-size="15" fill="#fff" opacity=".6" font-family="serif" font-style="italic">z</text>' : '';
-  return `<svg class="mascot" viewBox="-10 0 220 254" width="${size}" height="${size * 254 / 220}" aria-hidden="true">
+  return `<svg class="mascot ${pose === 'walk' ? 'walking' : ''}" viewBox="-10 0 220 254" width="${size}" height="${size * 254 / 220}" aria-hidden="true">
   <defs><radialGradient id="${id}g"><stop offset="0" stop-color="var(--hero)" stop-opacity=".55"/><stop offset="1" stop-color="var(--hero)" stop-opacity="0"/></radialGradient></defs>
   ${back}<g class="${pose === 'jump' ? 'hop' : ''}">${leg(-1)}${leg(1)}<g class="breathe">${torso}${arms}</g>${head}${sweat}${zz}</g>${front}</svg>`;
 }
