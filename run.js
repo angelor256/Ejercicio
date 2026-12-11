@@ -11,7 +11,7 @@ const rElapsed = () => R.acc + (R.paused || !R.t0 ? 0 : (Date.now() - R.t0) / 10
 const rSaveTmp = () => { try { ls.setItem(RK, JSON.stringify({ pts: R.pts, dist: R.dist, acc: rElapsed(), at: Date.now(), d: R.d })); } catch (e) { } };
 
 /* ---- mapa: teselas de OpenStreetMap + trazo (si no hay red, queda el trazo sobre fondo oscuro) ---- */
-function rMapHTML(pts, W, H, tiles) {
+function rMapHTML(pts, W, H, tiles, follow) {
   if (!pts.length) return '';
   let la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
   pts.forEach(([a, o]) => { la0 = Math.min(la0, a); la1 = Math.max(la1, a); lo0 = Math.min(lo0, o); lo1 = Math.max(lo1, o); });
@@ -19,13 +19,14 @@ function rMapHTML(pts, W, H, tiles) {
   la0 -= dla * pad; la1 += dla * pad; lo0 -= dlo * pad; lo1 += dlo * pad;
   const mx = o => (o + 180) / 360, my = a => { const s = Math.sin(a * Math.PI / 180); return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI); };
   let z = 18; for (; z > 3; z--) { const n = 256 * 2 ** z; if ((mx(lo1) - mx(lo0)) * n <= W && (my(la0) - my(la1)) * n <= H) break; }
-  const n = 256 * 2 ** z, cx = (mx(lo0) + mx(lo1)) / 2 * n, cy = (my(la0) + my(la1)) / 2 * n, ox = cx - W / 2, oy = cy - H / 2;
+  if (follow) z = 17; // en vivo: mapa fijo centrado en ti
+  const lp = pts[pts.length - 1], n = 256 * 2 ** z, cx = follow ? mx(lp[1]) * n : (mx(lo0) + mx(lo1)) / 2 * n, cy = follow ? my(lp[0]) * n : (my(la0) + my(la1)) / 2 * n, ox = cx - W / 2, oy = cy - H / 2;
   const P = ([a, o]) => [mx(o) * n - ox, my(a) * n - oy];
   let imgs = '';
   if (tiles) { const x0 = Math.floor(ox / 256), x1 = Math.floor((ox + W) / 256), y0 = Math.floor(oy / 256), y1 = Math.floor((oy + H) / 256), m = 2 ** z;
     for (let x = x0; x <= x1; x++)for (let y = y0; y <= y1; y++) if (y >= 0 && y < m) imgs += `<img alt="" loading="lazy" referrerpolicy="no-referrer" src="https://tile.openstreetmap.org/${z}/${((x % m) + m) % m}/${y}.png" style="left:${Math.round(x * 256 - ox)}px;top:${Math.round(y * 256 - oy)}px" onerror="this.remove()">`; }
   const q = pts.map(P), d = q.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(''), s = q[0], e = q[q.length - 1];
-  return `<div class="rmap" style="width:${W}px;height:${H}px"><div class="rtiles">${imgs}</div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="var(--a1)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s[0]}" cy="${s[1]}" r="8" fill="#3ddc97" stroke="#fff" stroke-width="3"/><circle cx="${e[0]}" cy="${e[1]}" r="8" fill="#ff4d6d" stroke="#fff" stroke-width="3"/></svg>${tiles ? '<span class="rattr">© OpenStreetMap</span>' : ''}</div>`;
+  return `<div class="rmap" style="width:${W}px;height:${H}px"><div class="rtiles">${imgs}</div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="var(--a1)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s[0]}" cy="${s[1]}" r="8" fill="#3ddc97" stroke="#fff" stroke-width="3"/><circle cx="${e[0]}" cy="${e[1]}" r="${follow ? 11 : 8}" fill="#ff4d6d" stroke="#fff" stroke-width="3"/></svg>${tiles ? '<span class="rattr">© OpenStreetMap</span>' : ''}</div>`;
 }
 function rMini(pts) { // trazo solo, sin mapa, para la lista
   if (pts.length < 2) return ''; let a0 = 90, a1 = -90, o0 = 180, o1 = -180; pts.forEach(([a, o]) => { a0 = Math.min(a0, a); a1 = Math.max(a1, a); o0 = Math.min(o0, o); o1 = Math.max(o1, o); });
@@ -58,7 +59,7 @@ function rUpd() {
   if (!R || !$('#rD')) return; const s = rElapsed(), km = R.dist / 1000;
   $('#rD').textContent = rKm(R.dist); $('#rT').textContent = rFmtT(s); $('#rP').textContent = rPace(s, km);
   const g = $('#rGps2'), a = R.acc2; if (g) g.textContent = a == null ? '📡 buscando…' : a < 25 ? '🟢 GPS bien' : a < 50 ? '🟡 GPS ±' + Math.round(a) + ' m' : '🔴 GPS débil';
-  const L = $('#rLive'); if (L && R.pts.length > 1 && R.pts.length !== R.drawn) { R.drawn = R.pts.length; L.innerHTML = rMapHTML(R.pts.slice(-400), Math.min(innerWidth - 40, 520), 200, false); }
+  const L = $('#rLive'); if (L && R.pts.length && R.pts.length !== R.drawn) { R.drawn = R.pts.length; L.innerHTML = rMapHTML(R.pts.slice(-400), Math.min(innerWidth - 40, 520), Math.max(200, Math.min(innerHeight - 430, 380)), true, true); }
 }
 function rOnPos(p) {
   if (!R || R.paused) return; const c = p.coords; R.acc2 = c.accuracy; const pt = [c.latitude, c.longitude];
